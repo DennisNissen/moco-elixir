@@ -1,0 +1,48 @@
+defmodule Moco.Units do
+  @moduledoc """
+  Operations on MOCO Units (Teams/Departments).
+
+  Units are organizational groups that users belong to.
+
+  ## Example
+
+      {:ok, response} = Moco.Units.list(client)
+      {:ok, response} = Moco.Units.create(client, %{name: "Engineering"})
+
+  """
+
+  alias Moco.Client
+
+  @base_path "/units"
+
+  @doc "Lists all units."
+  @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def list(client, params \\ []) do
+    Client.get(client, @base_path, params)
+  end
+
+  @doc "Gets a single unit by ID."
+  @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def get(client, id) do
+    Client.get(client, "#{@base_path}/#{id}")
+  end
+
+  @doc "Creates a new unit. Required fields: `name`."
+  @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def create(client, attrs) do
+    Client.post(client, @base_path, attrs)
+  end
+
+  @doc "Updates an existing unit."
+  @spec update(Client.t(), integer(), map()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def update(client, id, attrs) do
+    Client.put(client, "#{@base_path}/#{id}", attrs)
+  end
+
+  @doc "Deletes a unit. Only possible if no users are assigned."
+  @spec delete(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def delete(client, id) do
+    Client.delete(client, "#{@base_path}/#{id}")
+  end
+end

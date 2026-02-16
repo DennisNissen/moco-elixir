@@ -1,0 +1,70 @@
+defmodule Moco.PlanningEntries do
+  @moduledoc """
+  Operations on MOCO Planning Entries.
+
+  Planning entries represent planned work assignments for users on projects or deals.
+
+  ## Example
+
+      {:ok, response} = Moco.PlanningEntries.create(client, %{
+        project_id: 42,
+        user_id: 1,
+        starts_on: "2024-01-15",
+        ends_on: "2024-01-19",
+        hours_per_day: 4.0
+      })
+
+  ## Filters for `list/2`
+
+  - `:period` — Time period filter
+  - `:user_id` — Filter by user
+  - `:project_id` — Filter by project
+  - `:deal_id` — Filter by deal
+
+  """
+
+  alias Moco.Client
+
+  @base_path "/planning_entries"
+
+  @doc "Lists planning entries (paginated)."
+  @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def list(client, params \\ []) do
+    Client.get(client, @base_path, params)
+  end
+
+  @doc "Fetches all planning entries across all pages."
+  @spec list_all(Client.t(), keyword()) :: {:ok, list()} | {:error, Moco.Error.t()}
+  def list_all(client, params \\ []) do
+    Client.get_all(client, @base_path, params)
+  end
+
+  @doc "Gets a single planning entry by ID."
+  @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def get(client, id) do
+    Client.get(client, "#{@base_path}/#{id}")
+  end
+
+  @doc """
+  Creates a new planning entry.
+
+  Required fields: `project_id` or `deal_id`, `starts_on`, `ends_on`, `hours_per_day`.
+  """
+  @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def create(client, attrs) do
+    Client.post(client, @base_path, attrs)
+  end
+
+  @doc "Updates an existing planning entry."
+  @spec update(Client.t(), integer(), map()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def update(client, id, attrs) do
+    Client.put(client, "#{@base_path}/#{id}", attrs)
+  end
+
+  @doc "Deletes a planning entry."
+  @spec delete(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def delete(client, id) do
+    Client.delete(client, "#{@base_path}/#{id}")
+  end
+end

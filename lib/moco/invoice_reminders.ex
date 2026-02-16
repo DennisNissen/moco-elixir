@@ -1,0 +1,54 @@
+defmodule Moco.InvoiceReminders do
+  @moduledoc """
+  Operations on MOCO Invoice Reminders.
+
+  ## Example
+
+      {:ok, response} = Moco.InvoiceReminders.create(client, %{invoice_id: 42})
+      {:ok, _} = Moco.InvoiceReminders.send_email(client, reminder_id, %{
+        emails_to: "client@example.com",
+        subject: "Payment reminder"
+      })
+
+  ## Filters for `list/2`
+
+  - `:invoice_id` — Filter by invoice
+  - `:date_from` / `:date_to` — Date range
+
+  """
+
+  alias Moco.Client
+
+  @base_path "/invoice_reminders"
+
+  @doc "Lists invoice reminders (paginated)."
+  @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def list(client, params \\ []) do
+    Client.get(client, @base_path, params)
+  end
+
+  @doc "Gets a single invoice reminder by ID."
+  @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def get(client, id) do
+    Client.get(client, "#{@base_path}/#{id}")
+  end
+
+  @doc "Creates a new invoice reminder. Required fields: `invoice_id`."
+  @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def create(client, attrs) do
+    Client.post(client, @base_path, attrs)
+  end
+
+  @doc "Deletes an invoice reminder."
+  @spec delete(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def delete(client, id) do
+    Client.delete(client, "#{@base_path}/#{id}")
+  end
+
+  @doc "Sends an invoice reminder via email."
+  @spec send_email(Client.t(), integer(), map()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def send_email(client, id, attrs) do
+    Client.post(client, "#{@base_path}/#{id}/send_email", attrs)
+  end
+end

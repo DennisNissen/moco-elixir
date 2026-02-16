@@ -1,0 +1,77 @@
+defmodule Moco.ProjectRecurringExpenses do
+  @moduledoc """
+  Operations on MOCO Project Recurring Expenses.
+
+  Recurring expenses are automatically created at regular intervals.
+
+  ## Example
+
+      {:ok, response} = Moco.ProjectRecurringExpenses.create(client, 42, %{
+        start_date: "2024-01-01",
+        period: "monthly",
+        title: "Hosting",
+        quantity: 1,
+        unit: "flat",
+        unit_price: 99.00,
+        unit_cost: 50.00
+      })
+
+  """
+
+  alias Moco.Client
+
+  defp base_path(project_id), do: "/projects/#{project_id}/recurring_expenses"
+
+  @doc "Lists all recurring expenses (across all projects)."
+  @spec list_all_projects(Client.t(), keyword()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def list_all_projects(client, params \\ []) do
+    Client.get(client, "/recurring_expenses", params)
+  end
+
+  @doc "Lists recurring expenses for a project."
+  @spec list(Client.t(), integer(), keyword()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def list(client, project_id, params \\ []) do
+    Client.get(client, base_path(project_id), params)
+  end
+
+  @doc "Gets a single recurring expense."
+  @spec get(Client.t(), integer(), integer()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def get(client, project_id, expense_id) do
+    Client.get(client, "#{base_path(project_id)}/#{expense_id}")
+  end
+
+  @doc """
+  Creates a new recurring expense.
+
+  Required fields: `start_date`, `period`, `title`, `quantity`, `unit`, `unit_price`, `unit_cost`.
+  """
+  @spec create(Client.t(), integer(), map()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def create(client, project_id, attrs) do
+    Client.post(client, base_path(project_id), attrs)
+  end
+
+  @doc "Updates an existing recurring expense. Note: `start_date` and `period` are immutable."
+  @spec update(Client.t(), integer(), integer(), map()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def update(client, project_id, expense_id, attrs) do
+    Client.put(client, "#{base_path(project_id)}/#{expense_id}", attrs)
+  end
+
+  @doc "Triggers a manual recurrence of a recurring expense."
+  @spec recur(Client.t(), integer(), integer()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def recur(client, project_id, expense_id) do
+    Client.post(client, "#{base_path(project_id)}/#{expense_id}/recur")
+  end
+
+  @doc "Deletes a recurring expense."
+  @spec delete(Client.t(), integer(), integer()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def delete(client, project_id, expense_id) do
+    Client.delete(client, "#{base_path(project_id)}/#{expense_id}")
+  end
+end

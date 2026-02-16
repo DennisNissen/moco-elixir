@@ -1,0 +1,59 @@
+defmodule Moco.Tags do
+  @moduledoc """
+  Operations on MOCO Tags.
+
+  Tags can be applied to various entity types.
+
+  ## Contexts
+
+  Company, Contact, Project, Deal, Purchase, Invoice, Offer, User
+
+  ## Example
+
+      {:ok, response} = Moco.Tags.create(client, %{
+        name: "Priority",
+        context: "Project"
+      })
+
+  ## Filters for `list/2`
+
+  - `:context` — Filter by entity type
+
+  """
+
+  alias Moco.Client
+
+  @base_path "/tags"
+
+  @doc "Lists all tags."
+  @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def list(client, params \\ []) do
+    Client.get(client, @base_path, params)
+  end
+
+  @doc "Gets a single tag by ID."
+  @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def get(client, id) do
+    Client.get(client, "#{@base_path}/#{id}")
+  end
+
+  @doc "Creates a new tag. Required fields: `name`, `context`."
+  @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def create(client, attrs) do
+    Client.post(client, @base_path, attrs)
+  end
+
+  @doc "Updates a tag (name and color only)."
+  @spec update(Client.t(), integer(), map()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def update(client, id, attrs) do
+    Client.put(client, "#{@base_path}/#{id}", attrs)
+  end
+
+  @doc "Deletes a tag. Optionally merge into another tag via `merge_tag_id`."
+  @spec delete(Client.t(), integer(), keyword()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def delete(client, id, params \\ []) do
+    Client.delete(client, "#{@base_path}/#{id}", nil, params)
+  end
+end

@@ -1,0 +1,86 @@
+defmodule Moco.Users do
+  @moduledoc """
+  Operations on MOCO Users (Staff).
+
+  ## Example
+
+      {:ok, response} = Moco.Users.list(client, include_archived: true)
+      {:ok, response} = Moco.Users.create(client, %{
+        firstname: "Jane",
+        lastname: "Doe",
+        email: "jane@example.com",
+        unit_id: 1
+      })
+
+  ## Filters for `list/2`
+
+  - `:include_archived` — Include archived/inactive users
+  - `:tags` — Filter by tags
+
+  """
+
+  alias Moco.Client
+
+  @base_path "/users"
+
+  @doc "Lists users (paginated)."
+  @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def list(client, params \\ []) do
+    Client.get(client, @base_path, params)
+  end
+
+  @doc "Fetches all users across all pages."
+  @spec list_all(Client.t(), keyword()) :: {:ok, list()} | {:error, Moco.Error.t()}
+  def list_all(client, params \\ []) do
+    Client.get_all(client, @base_path, params)
+  end
+
+  @doc "Returns a lazy `Stream` of users."
+  @spec stream(Client.t(), keyword()) :: Enumerable.t()
+  def stream(client, params \\ []) do
+    Client.stream(client, @base_path, params)
+  end
+
+  @doc "Gets a single user by ID."
+  @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def get(client, id) do
+    Client.get(client, "#{@base_path}/#{id}")
+  end
+
+  @doc """
+  Creates a new user.
+
+  Required fields: `firstname`, `lastname`, `email`, `unit_id`.
+  """
+  @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def create(client, attrs) do
+    Client.post(client, @base_path, attrs)
+  end
+
+  @doc "Updates an existing user."
+  @spec update(Client.t(), integer(), map()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def update(client, id, attrs) do
+    Client.put(client, "#{@base_path}/#{id}", attrs)
+  end
+
+  @doc "Deletes a user. Only possible if no hours have been billed."
+  @spec delete(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def delete(client, id) do
+    Client.delete(client, "#{@base_path}/#{id}")
+  end
+
+  @doc """
+  Gets a user's performance report for a given year.
+
+  ## Example
+
+      {:ok, response} = Moco.Users.performance_report(client, 42, year: 2024)
+
+  """
+  @spec performance_report(Client.t(), integer(), keyword()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def performance_report(client, id, params \\ []) do
+    Client.get(client, "#{@base_path}/#{id}/performance_report", params)
+  end
+end

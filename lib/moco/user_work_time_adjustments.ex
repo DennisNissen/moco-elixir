@@ -1,0 +1,61 @@
+defmodule Moco.UserWorkTimeAdjustments do
+  @moduledoc """
+  Operations on MOCO User Work Time Adjustments.
+
+  Work time adjustments allow manual corrections to tracked work hours.
+
+  ## Example
+
+      {:ok, response} = Moco.UserWorkTimeAdjustments.create(client, %{
+        user_id: 42,
+        description: "Overtime compensation",
+        date: "2024-01-15",
+        hours: -8.0
+      })
+
+  ## Filters for `list/2`
+
+  - `:from` / `:to` — Date range
+  - `:user_id` — Filter by user
+
+  """
+
+  alias Moco.Client
+
+  @base_path "/users/work_time_adjustments"
+
+  @doc "Lists work time adjustments (paginated)."
+  @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def list(client, params \\ []) do
+    Client.get(client, @base_path, params)
+  end
+
+  @doc "Gets a single work time adjustment by ID."
+  @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def get(client, id) do
+    Client.get(client, "#{@base_path}/#{id}")
+  end
+
+  @doc """
+  Creates a new work time adjustment.
+
+  Required fields: `user_id`, `description`, `date`, `hours`.
+  """
+  @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def create(client, attrs) do
+    Client.post(client, @base_path, attrs)
+  end
+
+  @doc "Updates an existing work time adjustment."
+  @spec update(Client.t(), integer(), map()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def update(client, id, attrs) do
+    Client.put(client, "#{@base_path}/#{id}", attrs)
+  end
+
+  @doc "Deletes a work time adjustment."
+  @spec delete(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def delete(client, id) do
+    Client.delete(client, "#{@base_path}/#{id}")
+  end
+end

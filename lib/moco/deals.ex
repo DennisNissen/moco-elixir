@@ -1,0 +1,77 @@
+defmodule Moco.Deals do
+  @moduledoc """
+  Operations on MOCO Deals (Leads/Opportunities).
+
+  Deal statuses: `"potential"`, `"pending"`, `"won"`, `"lost"`, `"dropped"`.
+
+  ## Example
+
+      {:ok, response} = Moco.Deals.create(client, %{
+        name: "Website Redesign",
+        currency: "EUR",
+        money: 50000,
+        reminder_date: "2024-02-01",
+        user_id: 1,
+        deal_category_id: 3
+      })
+
+  ## Filters for `list/2`
+
+  - `:status` — Deal status
+  - `:tags` — Filter by tags
+  - `:closed_from` / `:closed_to` — Closed date range
+  - `:company_id` — Filter by company
+
+  """
+
+  alias Moco.Client
+
+  @base_path "/deals"
+
+  @doc "Lists deals (paginated)."
+  @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def list(client, params \\ []) do
+    Client.get(client, @base_path, params)
+  end
+
+  @doc "Fetches all deals across all pages."
+  @spec list_all(Client.t(), keyword()) :: {:ok, list()} | {:error, Moco.Error.t()}
+  def list_all(client, params \\ []) do
+    Client.get_all(client, @base_path, params)
+  end
+
+  @doc "Returns a lazy `Stream` of deals."
+  @spec stream(Client.t(), keyword()) :: Enumerable.t()
+  def stream(client, params \\ []) do
+    Client.stream(client, @base_path, params)
+  end
+
+  @doc "Gets a single deal by ID."
+  @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def get(client, id) do
+    Client.get(client, "#{@base_path}/#{id}")
+  end
+
+  @doc """
+  Creates a new deal.
+
+  Required fields: `name`, `currency`, `money`, `reminder_date`, `user_id`, `deal_category_id`.
+  """
+  @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def create(client, attrs) do
+    Client.post(client, @base_path, attrs)
+  end
+
+  @doc "Updates an existing deal."
+  @spec update(Client.t(), integer(), map()) ::
+          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def update(client, id, attrs) do
+    Client.put(client, "#{@base_path}/#{id}", attrs)
+  end
+
+  @doc "Deletes a deal."
+  @spec delete(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  def delete(client, id) do
+    Client.delete(client, "#{@base_path}/#{id}")
+  end
+end
