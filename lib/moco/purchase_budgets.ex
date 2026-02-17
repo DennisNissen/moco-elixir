@@ -15,6 +15,8 @@ defmodule Moco.PurchaseBudgets do
   @doc "Lists purchase budgets. Parameter: `:year`."
   @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
-    Client.get(client, @base_path, params)
+    with {:ok, response} <- Client.get(client, @base_path, params) do
+      {:ok, %{response | body: Moco.PurchaseBudget.from_list(response.body)}}
+    end
   end
 end

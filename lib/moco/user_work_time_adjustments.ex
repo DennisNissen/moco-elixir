@@ -27,13 +27,17 @@ defmodule Moco.UserWorkTimeAdjustments do
   @doc "Lists work time adjustments (paginated)."
   @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
-    Client.get(client, @base_path, params)
+    with {:ok, response} <- Client.get(client, @base_path, params) do
+      {:ok, %{response | body: Moco.UserWorkTimeAdjustment.from_list(response.body)}}
+    end
   end
 
   @doc "Gets a single work time adjustment by ID."
   @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
-    Client.get(client, "#{@base_path}/#{id}")
+    with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
+      {:ok, %{response | body: Moco.UserWorkTimeAdjustment.from_map(response.body)}}
+    end
   end
 
   @doc """
@@ -43,14 +47,18 @@ defmodule Moco.UserWorkTimeAdjustments do
   """
   @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
-    Client.post(client, @base_path, attrs)
+    with {:ok, response} <- Client.post(client, @base_path, attrs) do
+      {:ok, %{response | body: Moco.UserWorkTimeAdjustment.from_map(response.body)}}
+    end
   end
 
   @doc "Updates an existing work time adjustment."
   @spec update(Client.t(), integer(), map()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def update(client, id, attrs) do
-    Client.put(client, "#{@base_path}/#{id}", attrs)
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}", attrs) do
+      {:ok, %{response | body: Moco.UserWorkTimeAdjustment.from_map(response.body)}}
+    end
   end
 
   @doc "Deletes a work time adjustment."

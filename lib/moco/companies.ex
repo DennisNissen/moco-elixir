@@ -30,25 +30,31 @@ defmodule Moco.Companies do
   @doc "Lists companies (paginated)."
   @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
-    Client.get(client, @base_path, params)
+    with {:ok, response} <- Client.get(client, @base_path, params) do
+      {:ok, %{response | body: Moco.Company.from_list(response.body)}}
+    end
   end
 
   @doc "Fetches all companies across all pages."
   @spec list_all(Client.t(), keyword()) :: {:ok, list()} | {:error, Moco.Error.t()}
   def list_all(client, params \\ []) do
-    Client.get_all(client, @base_path, params)
+    with {:ok, items} <- Client.get_all(client, @base_path, params) do
+      {:ok, Moco.Company.from_list(items)}
+    end
   end
 
   @doc "Returns a lazy `Stream` of companies."
   @spec stream(Client.t(), keyword()) :: Enumerable.t()
   def stream(client, params \\ []) do
-    Client.stream(client, @base_path, params)
+    client |> Client.stream(@base_path, params) |> Stream.map(&Moco.Company.from_map/1)
   end
 
   @doc "Gets a single company by ID."
   @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
-    Client.get(client, "#{@base_path}/#{id}")
+    with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
+      {:ok, %{response | body: Moco.Company.from_map(response.body)}}
+    end
   end
 
   @doc """
@@ -58,14 +64,18 @@ defmodule Moco.Companies do
   """
   @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
-    Client.post(client, @base_path, attrs)
+    with {:ok, response} <- Client.post(client, @base_path, attrs) do
+      {:ok, %{response | body: Moco.Company.from_map(response.body)}}
+    end
   end
 
   @doc "Updates an existing company."
   @spec update(Client.t(), integer(), map()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def update(client, id, attrs) do
-    Client.put(client, "#{@base_path}/#{id}", attrs)
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}", attrs) do
+      {:ok, %{response | body: Moco.Company.from_map(response.body)}}
+    end
   end
 
   @doc "Deletes a company."
@@ -77,12 +87,16 @@ defmodule Moco.Companies do
   @doc "Archives a company."
   @spec archive(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def archive(client, id) do
-    Client.put(client, "#{@base_path}/#{id}/archive")
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/archive") do
+      {:ok, %{response | body: Moco.Company.from_map(response.body)}}
+    end
   end
 
   @doc "Unarchives a company."
   @spec unarchive(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def unarchive(client, id) do
-    Client.put(client, "#{@base_path}/#{id}/unarchive")
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/unarchive") do
+      {:ok, %{response | body: Moco.Company.from_map(response.body)}}
+    end
   end
 end

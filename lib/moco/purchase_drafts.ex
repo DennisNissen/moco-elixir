@@ -18,13 +18,17 @@ defmodule Moco.PurchaseDrafts do
   @doc "Lists all purchase drafts."
   @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
-    Client.get(client, @base_path, params)
+    with {:ok, response} <- Client.get(client, @base_path, params) do
+      {:ok, %{response | body: Moco.PurchaseDraft.from_list(response.body)}}
+    end
   end
 
   @doc "Gets a single purchase draft by ID."
   @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
-    Client.get(client, "#{@base_path}/#{id}")
+    with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
+      {:ok, %{response | body: Moco.PurchaseDraft.from_map(response.body)}}
+    end
   end
 
   @doc "Downloads the purchase draft as PDF binary."

@@ -26,25 +26,31 @@ defmodule Moco.Users do
   @doc "Lists users (paginated)."
   @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
-    Client.get(client, @base_path, params)
+    with {:ok, response} <- Client.get(client, @base_path, params) do
+      {:ok, %{response | body: Moco.User.from_list(response.body)}}
+    end
   end
 
   @doc "Fetches all users across all pages."
   @spec list_all(Client.t(), keyword()) :: {:ok, list()} | {:error, Moco.Error.t()}
   def list_all(client, params \\ []) do
-    Client.get_all(client, @base_path, params)
+    with {:ok, items} <- Client.get_all(client, @base_path, params) do
+      {:ok, Moco.User.from_list(items)}
+    end
   end
 
   @doc "Returns a lazy `Stream` of users."
   @spec stream(Client.t(), keyword()) :: Enumerable.t()
   def stream(client, params \\ []) do
-    Client.stream(client, @base_path, params)
+    client |> Client.stream(@base_path, params) |> Stream.map(&Moco.User.from_map/1)
   end
 
   @doc "Gets a single user by ID."
   @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
-    Client.get(client, "#{@base_path}/#{id}")
+    with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
+      {:ok, %{response | body: Moco.User.from_map(response.body)}}
+    end
   end
 
   @doc """
@@ -54,14 +60,18 @@ defmodule Moco.Users do
   """
   @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
-    Client.post(client, @base_path, attrs)
+    with {:ok, response} <- Client.post(client, @base_path, attrs) do
+      {:ok, %{response | body: Moco.User.from_map(response.body)}}
+    end
   end
 
   @doc "Updates an existing user."
   @spec update(Client.t(), integer(), map()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def update(client, id, attrs) do
-    Client.put(client, "#{@base_path}/#{id}", attrs)
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}", attrs) do
+      {:ok, %{response | body: Moco.User.from_map(response.body)}}
+    end
   end
 
   @doc "Deletes a user. Only possible if no hours have been billed."
@@ -81,6 +91,8 @@ defmodule Moco.Users do
   @spec performance_report(Client.t(), integer(), keyword()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def performance_report(client, id, params \\ []) do
-    Client.get(client, "#{@base_path}/#{id}/performance_report", params)
+    with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}/performance_report", params) do
+      {:ok, %{response | body: Moco.PerformanceReport.from_map(response.body)}}
+    end
   end
 end

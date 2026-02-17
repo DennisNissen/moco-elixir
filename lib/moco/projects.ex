@@ -44,31 +44,39 @@ defmodule Moco.Projects do
   @doc "Lists projects (paginated). See module docs for available filters."
   @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
-    Client.get(client, @base_path, params)
+    with {:ok, response} <- Client.get(client, @base_path, params) do
+      {:ok, %{response | body: Moco.Project.from_list(response.body)}}
+    end
   end
 
   @doc "Fetches all projects across all pages."
   @spec list_all(Client.t(), keyword()) :: {:ok, list()} | {:error, Moco.Error.t()}
   def list_all(client, params \\ []) do
-    Client.get_all(client, @base_path, params)
+    with {:ok, items} <- Client.get_all(client, @base_path, params) do
+      {:ok, Moco.Project.from_list(items)}
+    end
   end
 
   @doc "Returns a lazy `Stream` of projects across all pages."
   @spec stream(Client.t(), keyword()) :: Enumerable.t()
   def stream(client, params \\ []) do
-    Client.stream(client, @base_path, params)
+    client |> Client.stream(@base_path, params) |> Stream.map(&Moco.Project.from_map/1)
   end
 
   @doc "Lists projects assigned to the authenticated user."
   @spec assigned(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def assigned(client, params \\ []) do
-    Client.get(client, "#{@base_path}/assigned", params)
+    with {:ok, response} <- Client.get(client, "#{@base_path}/assigned", params) do
+      {:ok, %{response | body: Moco.Project.from_list(response.body)}}
+    end
   end
 
   @doc "Gets a single project by ID."
   @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
-    Client.get(client, "#{@base_path}/#{id}")
+    with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
+      {:ok, %{response | body: Moco.Project.from_map(response.body)}}
+    end
   end
 
   @doc """
@@ -79,14 +87,18 @@ defmodule Moco.Projects do
   """
   @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
-    Client.post(client, @base_path, attrs)
+    with {:ok, response} <- Client.post(client, @base_path, attrs) do
+      {:ok, %{response | body: Moco.Project.from_map(response.body)}}
+    end
   end
 
   @doc "Updates an existing project."
   @spec update(Client.t(), integer(), map()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def update(client, id, attrs) do
-    Client.put(client, "#{@base_path}/#{id}", attrs)
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}", attrs) do
+      {:ok, %{response | body: Moco.Project.from_map(response.body)}}
+    end
   end
 
   @doc "Deletes a project. Only possible if it has no activities, invoices, offers, or expenses."
@@ -98,19 +110,25 @@ defmodule Moco.Projects do
   @doc "Archives a project."
   @spec archive(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def archive(client, id) do
-    Client.put(client, "#{@base_path}/#{id}/archive")
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/archive") do
+      {:ok, %{response | body: Moco.Project.from_map(response.body)}}
+    end
   end
 
   @doc "Unarchives a project."
   @spec unarchive(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def unarchive(client, id) do
-    Client.put(client, "#{@base_path}/#{id}/unarchive")
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/unarchive") do
+      {:ok, %{response | body: Moco.Project.from_map(response.body)}}
+    end
   end
 
   @doc "Gets the project's business report."
   @spec report(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def report(client, id) do
-    Client.get(client, "#{@base_path}/#{id}/report")
+    with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}/report") do
+      {:ok, %{response | body: Moco.ProjectReport.from_map(response.body)}}
+    end
   end
 
   @doc "Enables report sharing for a project. Returns a public URL."

@@ -22,7 +22,9 @@ defmodule Moco.Account.InternalHourlyRates do
   @doc "Gets internal hourly rates."
   @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
-    Client.get(client, @base_path, params)
+    with {:ok, response} <- Client.get(client, @base_path, params) do
+      {:ok, %{response | body: Enum.map(response.body, &Moco.Schema.atomize_keys/1)}}
+    end
   end
 
   @doc "Updates internal hourly rates."

@@ -79,9 +79,14 @@ All API calls return `{:ok, %Moco.Response{}}` or `{:error, %Moco.Error{}}`.
 {:ok, response} = Moco.Projects.list(client)
 
 response.status     #=> 200
-response.body       #=> [%{"id" => 1, "name" => "Project A"}, ...]
+response.body       #=> [%Moco.Project{id: 1, name: "Project A", ...}, ...]
 response.headers    #=> [{"x-page", "1"}, {"x-total", "42"}, ...]
 response.pagination #=> %Moco.Pagination{page: 1, per_page: 100, total: 42, next_page: nil}
+
+# Access fields with dot notation
+project = hd(response.body)
+project.name   #=> "Project A"
+project.id     #=> 1
 ```
 
 ### Error Responses
@@ -132,7 +137,7 @@ Returns an Elixir `Stream` that fetches pages on demand — ideal for large data
 
 ```elixir
 Moco.Projects.stream(client)
-|> Stream.filter(& &1["active"])
+|> Stream.filter(& &1.active)
 |> Stream.take(10)
 |> Enum.to_list()
 ```
@@ -435,8 +440,8 @@ Absence codes: `1` = Unplannable, `2` = Public holiday, `3` = Sick day, `4` = Va
 
 ```elixir
 # Authenticate and retrieve API key
-{:ok, response} = Moco.Session.authenticate(client, %{email: "user@example.com", password: "secret"})
-api_key = response.body["api_key"]
+{:ok, response} = Moco.Session.create(client, %{email: "user@example.com", password: "secret"})
+api_key = response.body[:api_key]
 
 # Get current user profile
 {:ok, response} = Moco.Profile.get(client)
@@ -449,7 +454,7 @@ All functions return tagged tuples for explicit error handling:
 ```elixir
 case Moco.Projects.get(client, id) do
   {:ok, response} ->
-    IO.puts("Project: #{response.body["name"]}")
+    IO.puts("Project: #{response.body.name}")
 
   {:error, %Moco.Error{status: 404}} ->
     IO.puts("Project not found")

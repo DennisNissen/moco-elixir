@@ -30,19 +30,25 @@ defmodule Moco.PlanningEntries do
   @doc "Lists planning entries (paginated)."
   @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
-    Client.get(client, @base_path, params)
+    with {:ok, response} <- Client.get(client, @base_path, params) do
+      {:ok, %{response | body: Moco.PlanningEntry.from_list(response.body)}}
+    end
   end
 
   @doc "Fetches all planning entries across all pages."
   @spec list_all(Client.t(), keyword()) :: {:ok, list()} | {:error, Moco.Error.t()}
   def list_all(client, params \\ []) do
-    Client.get_all(client, @base_path, params)
+    with {:ok, items} <- Client.get_all(client, @base_path, params) do
+      {:ok, Moco.PlanningEntry.from_list(items)}
+    end
   end
 
   @doc "Gets a single planning entry by ID."
   @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
-    Client.get(client, "#{@base_path}/#{id}")
+    with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
+      {:ok, %{response | body: Moco.PlanningEntry.from_map(response.body)}}
+    end
   end
 
   @doc """
@@ -52,14 +58,18 @@ defmodule Moco.PlanningEntries do
   """
   @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
-    Client.post(client, @base_path, attrs)
+    with {:ok, response} <- Client.post(client, @base_path, attrs) do
+      {:ok, %{response | body: Moco.PlanningEntry.from_map(response.body)}}
+    end
   end
 
   @doc "Updates an existing planning entry."
   @spec update(Client.t(), integer(), map()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def update(client, id, attrs) do
-    Client.put(client, "#{@base_path}/#{id}", attrs)
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}", attrs) do
+      {:ok, %{response | body: Moco.PlanningEntry.from_map(response.body)}}
+    end
   end
 
   @doc "Deletes a planning entry."

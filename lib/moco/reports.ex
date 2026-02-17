@@ -22,7 +22,9 @@ defmodule Moco.Reports do
   """
   @spec absences(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def absences(client, params \\ []) do
-    Client.get(client, "#{@base_path}/absences", params)
+    with {:ok, response} <- Client.get(client, "#{@base_path}/absences", params) do
+      {:ok, %{response | body: Enum.map(response.body, &Moco.Schema.atomize_keys/1)}}
+    end
   end
 
   @doc """
@@ -32,7 +34,9 @@ defmodule Moco.Reports do
   """
   @spec cashflow(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def cashflow(client, params \\ []) do
-    Client.get(client, "#{@base_path}/cashflow", params)
+    with {:ok, response} <- Client.get(client, "#{@base_path}/cashflow", params) do
+      {:ok, %{response | body: Moco.Schema.atomize_keys(response.body)}}
+    end
   end
 
   @doc """
@@ -42,7 +46,9 @@ defmodule Moco.Reports do
   """
   @spec finance(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def finance(client, params \\ []) do
-    Client.get(client, "#{@base_path}/finance", params)
+    with {:ok, response} <- Client.get(client, "#{@base_path}/finance", params) do
+      {:ok, %{response | body: Moco.Schema.atomize_keys(response.body)}}
+    end
   end
 
   @doc """
@@ -52,6 +58,8 @@ defmodule Moco.Reports do
   """
   @spec utilization(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def utilization(client, params \\ []) do
-    Client.get(client, "#{@base_path}/utilization", params)
+    with {:ok, response} <- Client.get(client, "#{@base_path}/utilization", params) do
+      {:ok, %{response | body: Enum.map(response.body, &Moco.Schema.atomize_keys/1)}}
+    end
   end
 end

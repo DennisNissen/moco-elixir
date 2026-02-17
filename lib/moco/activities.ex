@@ -40,25 +40,31 @@ defmodule Moco.Activities do
   @doc "Lists activities (paginated). See module docs for available filters."
   @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
-    Client.get(client, @base_path, params)
+    with {:ok, response} <- Client.get(client, @base_path, params) do
+      {:ok, %{response | body: Moco.Activity.from_list(response.body)}}
+    end
   end
 
   @doc "Fetches all activities across all pages."
   @spec list_all(Client.t(), keyword()) :: {:ok, list()} | {:error, Moco.Error.t()}
   def list_all(client, params \\ []) do
-    Client.get_all(client, @base_path, params)
+    with {:ok, items} <- Client.get_all(client, @base_path, params) do
+      {:ok, Moco.Activity.from_list(items)}
+    end
   end
 
   @doc "Returns a lazy `Stream` of activities across all pages."
   @spec stream(Client.t(), keyword()) :: Enumerable.t()
   def stream(client, params \\ []) do
-    Client.stream(client, @base_path, params)
+    client |> Client.stream(@base_path, params) |> Stream.map(&Moco.Activity.from_map/1)
   end
 
   @doc "Gets a single activity by ID."
   @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
-    Client.get(client, "#{@base_path}/#{id}")
+    with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
+      {:ok, %{response | body: Moco.Activity.from_map(response.body)}}
+    end
   end
 
   @doc """
@@ -69,7 +75,9 @@ defmodule Moco.Activities do
   """
   @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
-    Client.post(client, @base_path, attrs)
+    with {:ok, response} <- Client.post(client, @base_path, attrs) do
+      {:ok, %{response | body: Moco.Activity.from_map(response.body)}}
+    end
   end
 
   @doc """
@@ -86,7 +94,9 @@ defmodule Moco.Activities do
   @spec update(Client.t(), integer(), map()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def update(client, id, attrs) do
-    Client.put(client, "#{@base_path}/#{id}", attrs)
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}", attrs) do
+      {:ok, %{response | body: Moco.Activity.from_map(response.body)}}
+    end
   end
 
   @doc "Deletes an activity. Only possible if it hasn't been billed or locked."
@@ -101,13 +111,17 @@ defmodule Moco.Activities do
   @spec start_timer(Client.t(), integer()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def start_timer(client, id) do
-    Client.patch(client, "#{@base_path}/#{id}/start_timer")
+    with {:ok, response} <- Client.patch(client, "#{@base_path}/#{id}/start_timer") do
+      {:ok, %{response | body: Moco.Activity.from_map(response.body)}}
+    end
   end
 
   @doc "Stops the timer on an activity."
   @spec stop_timer(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def stop_timer(client, id) do
-    Client.patch(client, "#{@base_path}/#{id}/stop_timer")
+    with {:ok, response} <- Client.patch(client, "#{@base_path}/#{id}/stop_timer") do
+      {:ok, %{response | body: Moco.Activity.from_map(response.body)}}
+    end
   end
 
   @doc """

@@ -29,35 +29,45 @@ defmodule Moco.ProjectPaymentSchedules do
   @spec list_all_projects(Client.t(), keyword()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def list_all_projects(client, params \\ []) do
-    Client.get(client, "/projects/payment_schedules", params)
+    with {:ok, response} <- Client.get(client, "/projects/payment_schedules", params) do
+      {:ok, %{response | body: Moco.ProjectPaymentSchedule.from_list(response.body)}}
+    end
   end
 
   @doc "Lists payment schedules for a project."
   @spec list(Client.t(), integer(), keyword()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def list(client, project_id, params \\ []) do
-    Client.get(client, base_path(project_id), params)
+    with {:ok, response} <- Client.get(client, base_path(project_id), params) do
+      {:ok, %{response | body: Moco.ProjectPaymentSchedule.from_list(response.body)}}
+    end
   end
 
   @doc "Gets a single payment schedule."
   @spec get(Client.t(), integer(), integer()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def get(client, project_id, schedule_id) do
-    Client.get(client, "#{base_path(project_id)}/#{schedule_id}")
+    with {:ok, response} <- Client.get(client, "#{base_path(project_id)}/#{schedule_id}") do
+      {:ok, %{response | body: Moco.ProjectPaymentSchedule.from_map(response.body)}}
+    end
   end
 
   @doc "Creates a new payment schedule. Required fields: `net_total`, `date`."
   @spec create(Client.t(), integer(), map()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def create(client, project_id, attrs) do
-    Client.post(client, base_path(project_id), attrs)
+    with {:ok, response} <- Client.post(client, base_path(project_id), attrs) do
+      {:ok, %{response | body: Moco.ProjectPaymentSchedule.from_map(response.body)}}
+    end
   end
 
   @doc "Updates an existing payment schedule."
   @spec update(Client.t(), integer(), integer(), map()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def update(client, project_id, schedule_id, attrs) do
-    Client.put(client, "#{base_path(project_id)}/#{schedule_id}", attrs)
+    with {:ok, response} <- Client.put(client, "#{base_path(project_id)}/#{schedule_id}", attrs) do
+      {:ok, %{response | body: Moco.ProjectPaymentSchedule.from_map(response.body)}}
+    end
   end
 
   @doc "Deletes a payment schedule."

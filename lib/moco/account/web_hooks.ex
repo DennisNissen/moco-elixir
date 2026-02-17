@@ -30,38 +30,50 @@ defmodule Moco.Account.WebHooks do
   @doc "Lists all webhooks."
   @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
-    Client.get(client, @base_path, params)
+    with {:ok, response} <- Client.get(client, @base_path, params) do
+      {:ok, %{response | body: Moco.Account.WebHook.from_list(response.body)}}
+    end
   end
 
   @doc "Gets a single webhook by ID."
   @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
-    Client.get(client, "#{@base_path}/#{id}")
+    with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
+      {:ok, %{response | body: Moco.Account.WebHook.from_map(response.body)}}
+    end
   end
 
   @doc "Creates a new webhook. Required fields: `target`, `event`, `hook`."
   @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
-    Client.post(client, @base_path, attrs)
+    with {:ok, response} <- Client.post(client, @base_path, attrs) do
+      {:ok, %{response | body: Moco.Account.WebHook.from_map(response.body)}}
+    end
   end
 
   @doc "Updates a webhook (hook URL only)."
   @spec update(Client.t(), integer(), map()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def update(client, id, attrs) do
-    Client.put(client, "#{@base_path}/#{id}", attrs)
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}", attrs) do
+      {:ok, %{response | body: Moco.Account.WebHook.from_map(response.body)}}
+    end
   end
 
   @doc "Enables a disabled webhook."
   @spec enable(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def enable(client, id) do
-    Client.put(client, "#{@base_path}/#{id}/enable")
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/enable") do
+      {:ok, %{response | body: Moco.Account.WebHook.from_map(response.body)}}
+    end
   end
 
   @doc "Disables a webhook."
   @spec disable(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def disable(client, id) do
-    Client.put(client, "#{@base_path}/#{id}/disable")
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/disable") do
+      {:ok, %{response | body: Moco.Account.WebHook.from_map(response.body)}}
+    end
   end
 
   @doc "Deletes a webhook."

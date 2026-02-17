@@ -32,25 +32,31 @@ defmodule Moco.Purchases do
   @doc "Lists purchases (paginated)."
   @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
-    Client.get(client, @base_path, params)
+    with {:ok, response} <- Client.get(client, @base_path, params) do
+      {:ok, %{response | body: Moco.Purchase.from_list(response.body)}}
+    end
   end
 
   @doc "Fetches all purchases across all pages."
   @spec list_all(Client.t(), keyword()) :: {:ok, list()} | {:error, Moco.Error.t()}
   def list_all(client, params \\ []) do
-    Client.get_all(client, @base_path, params)
+    with {:ok, items} <- Client.get_all(client, @base_path, params) do
+      {:ok, Moco.Purchase.from_list(items)}
+    end
   end
 
   @doc "Returns a lazy `Stream` of purchases."
   @spec stream(Client.t(), keyword()) :: Enumerable.t()
   def stream(client, params \\ []) do
-    Client.stream(client, @base_path, params)
+    client |> Client.stream(@base_path, params) |> Stream.map(&Moco.Purchase.from_map/1)
   end
 
   @doc "Gets a single purchase by ID."
   @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
-    Client.get(client, "#{@base_path}/#{id}")
+    with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
+      {:ok, %{response | body: Moco.Purchase.from_map(response.body)}}
+    end
   end
 
   @doc """
@@ -60,14 +66,18 @@ defmodule Moco.Purchases do
   """
   @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
-    Client.post(client, @base_path, attrs)
+    with {:ok, response} <- Client.post(client, @base_path, attrs) do
+      {:ok, %{response | body: Moco.Purchase.from_map(response.body)}}
+    end
   end
 
   @doc "Updates an existing purchase. Note: items are NOT updatable."
   @spec update(Client.t(), integer(), map()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def update(client, id, attrs) do
-    Client.put(client, "#{@base_path}/#{id}", attrs)
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}", attrs) do
+      {:ok, %{response | body: Moco.Purchase.from_map(response.body)}}
+    end
   end
 
   @doc "Assigns a purchase item to a project expense."
@@ -81,7 +91,9 @@ defmodule Moco.Purchases do
   @spec update_status(Client.t(), integer(), map()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def update_status(client, id, attrs) do
-    Client.patch(client, "#{@base_path}/#{id}/update_status", attrs)
+    with {:ok, response} <- Client.patch(client, "#{@base_path}/#{id}/update_status", attrs) do
+      {:ok, %{response | body: Moco.Purchase.from_map(response.body)}}
+    end
   end
 
   @doc """
@@ -93,7 +105,9 @@ defmodule Moco.Purchases do
   @spec store_document(Client.t(), integer(), map()) ::
           {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def store_document(client, id, attrs) do
-    Client.patch(client, "#{@base_path}/#{id}/store_document", attrs)
+    with {:ok, response} <- Client.patch(client, "#{@base_path}/#{id}/store_document", attrs) do
+      {:ok, %{response | body: Moco.Purchase.from_map(response.body)}}
+    end
   end
 
   @doc "Deletes a purchase. Only possible if pending and has no payments."

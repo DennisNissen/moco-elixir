@@ -982,7 +982,7 @@ defmodule Moco.MockServer do
   end
 
   get "/api/v1/vat_code_sales" do
-    paginated_json(conn, [%{"id" => 1, "tax_rate" => 19.0}])
+    paginated_json(conn, [%{"id" => 1, "tax" => 19.0}])
   end
 
   get "/api/v1/vat_code_purchases/:id" do
@@ -990,7 +990,7 @@ defmodule Moco.MockServer do
   end
 
   get "/api/v1/vat_code_purchases" do
-    paginated_json(conn, [%{"id" => 1, "tax_rate" => 19.0}])
+    paginated_json(conn, [%{"id" => 1, "tax" => 19.0}])
   end
 
   # =============================================

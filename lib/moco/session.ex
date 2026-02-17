@@ -8,7 +8,7 @@ defmodule Moco.Session do
   ## Verifying a Key
 
       {:ok, response} = Moco.Session.verify(client)
-      # Returns %{"id" => 123, "uuid" => "..."} on success, or 401 error
+      # Returns %{id: 123, uuid: "..."} on success, or 401 error
 
   ## Obtaining an API Key
 
@@ -16,7 +16,7 @@ defmodule Moco.Session do
         email: "user@example.com",
         password: "secret"
       })
-      api_key = response.body["api_key"]
+      api_key = response.body[:api_key]
 
   """
 
@@ -27,12 +27,14 @@ defmodule Moco.Session do
   @doc """
   Verifies the current API key validity.
 
-  Returns `{:ok, response}` with `%{"id" => ..., "uuid" => ...}` on success,
+  Returns `{:ok, response}` with `%{id: ..., uuid: ...}` on success,
   or `{:error, %Moco.Error{status: 401}}` if the key is invalid.
   """
   @spec verify(Client.t()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def verify(client) do
-    Client.get(client, @base_path)
+    with {:ok, response} <- Client.get(client, @base_path) do
+      {:ok, %{response | body: Moco.Schema.atomize_keys(response.body)}}
+    end
   end
 
   @doc """
@@ -52,6 +54,8 @@ defmodule Moco.Session do
   """
   @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
-    Client.post(client, @base_path, attrs)
+    with {:ok, response} <- Client.post(client, @base_path, attrs) do
+      {:ok, %{response | body: Moco.Schema.atomize_keys(response.body)}}
+    end
   end
 end

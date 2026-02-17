@@ -8,8 +8,8 @@ defmodule Moco.Profile do
   ## Example
 
       {:ok, response} = Moco.Profile.get(client)
-      response.body["firstname"]  #=> "John"
-      response.body["lastname"]   #=> "Doe"
+      response.body.firstname  #=> "John"
+      response.body.lastname   #=> "Doe"
 
   """
 
@@ -22,6 +22,8 @@ defmodule Moco.Profile do
   """
   @spec get(Client.t()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
   def get(client) do
-    Client.get(client, @base_path)
+    with {:ok, response} <- Client.get(client, @base_path) do
+      {:ok, %{response | body: Moco.User.from_map(response.body)}}
+    end
   end
 end
