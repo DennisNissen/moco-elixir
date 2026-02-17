@@ -20,35 +20,35 @@ defmodule Moco.VatCodes do
   alias Moco.Client
 
   @doc "Lists sales VAT codes."
-  @spec sales(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec sales(Client.t(), keyword()) :: {:ok, [Moco.VatCode.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def sales(client, params \\ []) do
     with {:ok, response} <- Client.get(client, "/vat_code_sales", params) do
-      {:ok, %{response | body: Moco.VatCode.from_list(response.body)}}
+      {:ok, Moco.VatCode.from_list(response.body), response.pagination}
     end
   end
 
   @doc "Gets a single sales VAT code by ID."
-  @spec get_sale(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec get_sale(Client.t(), integer()) :: {:ok, Moco.VatCode.t()} | {:error, Moco.Error.t()}
   def get_sale(client, id) do
     with {:ok, response} <- Client.get(client, "/vat_code_sales/#{id}") do
-      {:ok, %{response | body: Moco.VatCode.from_map(response.body)}}
+      {:ok, Moco.VatCode.from_map(response.body)}
     end
   end
 
   @doc "Lists purchase VAT codes."
-  @spec purchases(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec purchases(Client.t(), keyword()) :: {:ok, [Moco.VatCode.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def purchases(client, params \\ []) do
     with {:ok, response} <- Client.get(client, "/vat_code_purchases", params) do
-      {:ok, %{response | body: Moco.VatCode.from_list(response.body)}}
+      {:ok, Moco.VatCode.from_list(response.body), response.pagination}
     end
   end
 
   @doc "Gets a single purchase VAT code by ID."
   @spec get_purchase(Client.t(), integer()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, Moco.VatCode.t()} | {:error, Moco.Error.t()}
   def get_purchase(client, id) do
     with {:ok, response} <- Client.get(client, "/vat_code_purchases/#{id}") do
-      {:ok, %{response | body: Moco.VatCode.from_map(response.body)}}
+      {:ok, Moco.VatCode.from_map(response.body)}
     end
   end
 end

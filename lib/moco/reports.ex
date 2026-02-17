@@ -20,10 +20,10 @@ defmodule Moco.Reports do
 
   Parameters: `:active`, `:year`.
   """
-  @spec absences(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec absences(Client.t(), keyword()) :: {:ok, list(map()), Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def absences(client, params \\ []) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/absences", params) do
-      {:ok, %{response | body: Enum.map(response.body, &Moco.Schema.atomize_keys/1)}}
+      {:ok, Enum.map(response.body, &Moco.Schema.atomize_keys/1), response.pagination}
     end
   end
 
@@ -32,10 +32,10 @@ defmodule Moco.Reports do
 
   Parameters: `:from`, `:to`, `:term`.
   """
-  @spec cashflow(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec cashflow(Client.t(), keyword()) :: {:ok, map()} | {:error, Moco.Error.t()}
   def cashflow(client, params \\ []) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/cashflow", params) do
-      {:ok, %{response | body: Moco.Schema.atomize_keys(response.body)}}
+      {:ok, Moco.Schema.atomize_keys(response.body)}
     end
   end
 
@@ -44,10 +44,10 @@ defmodule Moco.Reports do
 
   Parameters: `:from`, `:to`, `:term`.
   """
-  @spec finance(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec finance(Client.t(), keyword()) :: {:ok, map()} | {:error, Moco.Error.t()}
   def finance(client, params \\ []) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/finance", params) do
-      {:ok, %{response | body: Moco.Schema.atomize_keys(response.body)}}
+      {:ok, Moco.Schema.atomize_keys(response.body)}
     end
   end
 
@@ -56,10 +56,10 @@ defmodule Moco.Reports do
 
   Required parameters: `:from`, `:to`.
   """
-  @spec utilization(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec utilization(Client.t(), keyword()) :: {:ok, list(map()), Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def utilization(client, params \\ []) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/utilization", params) do
-      {:ok, %{response | body: Enum.map(response.body, &Moco.Schema.atomize_keys/1)}}
+      {:ok, Enum.map(response.body, &Moco.Schema.atomize_keys/1), response.pagination}
     end
   end
 end

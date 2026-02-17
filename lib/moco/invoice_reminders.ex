@@ -22,39 +22,44 @@ defmodule Moco.InvoiceReminders do
   @base_path "/invoice_reminders"
 
   @doc "Lists invoice reminders (paginated)."
-  @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.InvoiceReminder.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
-      {:ok, %{response | body: Moco.InvoiceReminder.from_list(response.body)}}
+      {:ok, Moco.InvoiceReminder.from_list(response.body), response.pagination}
     end
   end
 
   @doc "Gets a single invoice reminder by ID."
-  @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec get(Client.t(), integer()) :: {:ok, Moco.InvoiceReminder.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
-      {:ok, %{response | body: Moco.InvoiceReminder.from_map(response.body)}}
+      {:ok, Moco.InvoiceReminder.from_map(response.body)}
     end
   end
 
   @doc "Creates a new invoice reminder. Required fields: `invoice_id`."
-  @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec create(Client.t(), map()) :: {:ok, Moco.InvoiceReminder.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
     with {:ok, response} <- Client.post(client, @base_path, attrs) do
-      {:ok, %{response | body: Moco.InvoiceReminder.from_map(response.body)}}
+      {:ok, Moco.InvoiceReminder.from_map(response.body)}
     end
   end
 
   @doc "Deletes an invoice reminder."
-  @spec delete(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec delete(Client.t(), integer()) :: {:ok, map()} | {:error, Moco.Error.t()}
   def delete(client, id) do
-    Client.delete(client, "#{@base_path}/#{id}")
+    with {:ok, response} <- Client.delete(client, "#{@base_path}/#{id}") do
+      {:ok, response.body}
+    end
   end
 
   @doc "Sends an invoice reminder via email."
   @spec send_email(Client.t(), integer(), map()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, map()} | {:error, Moco.Error.t()}
   def send_email(client, id, attrs) do
-    Client.post(client, "#{@base_path}/#{id}/send_email", attrs)
+    with {:ok, response} <- Client.post(client, "#{@base_path}/#{id}/send_email", attrs) do
+      {:ok, response.body}
+    end
   end
 end

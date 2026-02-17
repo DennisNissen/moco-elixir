@@ -36,10 +36,11 @@ defmodule Moco.Offers do
   @base_path "/offers"
 
   @doc "Lists offers (paginated)."
-  @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.Offer.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
-      {:ok, %{response | body: Moco.Offer.from_list(response.body)}}
+      {:ok, Moco.Offer.from_list(response.body), response.pagination}
     end
   end
 
@@ -58,17 +59,19 @@ defmodule Moco.Offers do
   end
 
   @doc "Gets a single offer by ID (includes items)."
-  @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec get(Client.t(), integer()) :: {:ok, Moco.Offer.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
-      {:ok, %{response | body: Moco.Offer.from_map(response.body)}}
+      {:ok, Moco.Offer.from_map(response.body)}
     end
   end
 
   @doc "Downloads the offer as PDF binary."
-  @spec pdf(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec pdf(Client.t(), integer()) :: {:ok, binary()} | {:error, Moco.Error.t()}
   def pdf(client, id) do
-    Client.get_raw(client, "#{@base_path}/#{id}.pdf")
+    with {:ok, response} <- Client.get_raw(client, "#{@base_path}/#{id}.pdf") do
+      {:ok, response.body}
+    end
   end
 
   @doc """
@@ -76,77 +79,91 @@ defmodule Moco.Offers do
 
   Required fields: `recipient_address`, `date`, `due_date`, `title`, `tax`, `items`.
   """
-  @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec create(Client.t(), map()) :: {:ok, Moco.Offer.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
     with {:ok, response} <- Client.post(client, @base_path, attrs) do
-      {:ok, %{response | body: Moco.Offer.from_map(response.body)}}
+      {:ok, Moco.Offer.from_map(response.body)}
     end
   end
 
   @doc "Assigns an offer to a company, project, or deal."
   @spec assign(Client.t(), integer(), map()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, Moco.Offer.t()} | {:error, Moco.Error.t()}
   def assign(client, id, attrs) do
     with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/assign", attrs) do
-      {:ok, %{response | body: Moco.Offer.from_map(response.body)}}
+      {:ok, Moco.Offer.from_map(response.body)}
     end
   end
 
   @doc "Updates the status of an offer."
   @spec update_status(Client.t(), integer(), map()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, Moco.Offer.t()} | {:error, Moco.Error.t()}
   def update_status(client, id, attrs) do
     with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/update_status", attrs) do
-      {:ok, %{response | body: Moco.Offer.from_map(response.body)}}
+      {:ok, Moco.Offer.from_map(response.body)}
     end
   end
 
   @doc "Sends the offer via email."
   @spec send_email(Client.t(), integer(), map()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, map()} | {:error, Moco.Error.t()}
   def send_email(client, id, attrs) do
-    Client.post(client, "#{@base_path}/#{id}/send_email", attrs)
+    with {:ok, response} <- Client.post(client, "#{@base_path}/#{id}/send_email", attrs) do
+      {:ok, response.body}
+    end
   end
 
   @doc "Gets the customer approval status for an offer."
   @spec customer_approval(Client.t(), integer()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, map()} | {:error, Moco.Error.t()}
   def customer_approval(client, id) do
-    Client.get(client, "#{@base_path}/#{id}/customer_approval")
+    with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}/customer_approval") do
+      {:ok, response.body}
+    end
   end
 
   @doc "Activates customer approval for an offer."
   @spec activate_customer_approval(Client.t(), integer()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, map()} | {:error, Moco.Error.t()}
   def activate_customer_approval(client, id) do
-    Client.post(client, "#{@base_path}/#{id}/customer_approval/activate")
+    with {:ok, response} <- Client.post(client, "#{@base_path}/#{id}/customer_approval/activate") do
+      {:ok, response.body}
+    end
   end
 
   @doc "Deactivates customer approval for an offer."
   @spec deactivate_customer_approval(Client.t(), integer()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, map()} | {:error, Moco.Error.t()}
   def deactivate_customer_approval(client, id) do
-    Client.post(client, "#{@base_path}/#{id}/customer_approval/deactivate")
+    with {:ok, response} <- Client.post(client, "#{@base_path}/#{id}/customer_approval/deactivate") do
+      {:ok, response.body}
+    end
   end
 
   @doc "Lists attachments for an offer."
   @spec list_attachments(Client.t(), integer()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, map()} | {:error, Moco.Error.t()}
   def list_attachments(client, id) do
-    Client.get(client, "#{@base_path}/#{id}/attachments")
+    with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}/attachments") do
+      {:ok, response.body}
+    end
   end
 
   @doc "Adds a base64-encoded PDF attachment to an offer."
   @spec create_attachment(Client.t(), integer(), map()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, map()} | {:error, Moco.Error.t()}
   def create_attachment(client, id, attrs) do
-    Client.post(client, "#{@base_path}/#{id}/attachments", attrs)
+    with {:ok, response} <- Client.post(client, "#{@base_path}/#{id}/attachments", attrs) do
+      {:ok, response.body}
+    end
   end
 
   @doc "Removes an attachment from an offer."
   @spec delete_attachment(Client.t(), integer(), integer()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, map()} | {:error, Moco.Error.t()}
   def delete_attachment(client, offer_id, attachment_id) do
-    Client.delete(client, "#{@base_path}/#{offer_id}/attachments/#{attachment_id}")
+    with {:ok, response} <- Client.delete(client, "#{@base_path}/#{offer_id}/attachments/#{attachment_id}") do
+      {:ok, response.body}
+    end
   end
 end
