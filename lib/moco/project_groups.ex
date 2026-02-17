@@ -18,18 +18,18 @@ defmodule Moco.ProjectGroups do
   @base_path "/projects/groups"
 
   @doc "Lists all project groups."
-  @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) :: {:ok, [Moco.ProjectGroup.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
-      {:ok, %{response | body: Moco.ProjectGroup.from_list(response.body)}}
+      {:ok, Moco.ProjectGroup.from_list(response.body), response.pagination}
     end
   end
 
   @doc "Gets a single project group by ID."
-  @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec get(Client.t(), integer()) :: {:ok, Moco.ProjectGroup.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
-      {:ok, %{response | body: Moco.ProjectGroup.from_map(response.body)}}
+      {:ok, Moco.ProjectGroup.from_map(response.body)}
     end
   end
 end

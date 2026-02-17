@@ -1,6 +1,14 @@
 defmodule Moco.Response do
   @moduledoc """
-  Wraps a successful response from the MOCO API.
+  Internal HTTP response struct used by `Moco.Client`.
+
+  This struct is used internally to pass HTTP response data between the client
+  and the API modules. Public API modules unwrap the response and return data
+  directly:
+
+  - Single resources: `{:ok, %Struct{}}` or `{:ok, map()}`
+  - Paginated lists: `{:ok, [items], %Moco.Pagination{}}`
+  - Errors: `{:error, %Moco.Error{}}`
 
   ## Fields
 
@@ -8,12 +16,6 @@ defmodule Moco.Response do
   - `:body` - Decoded JSON response body (map or list)
   - `:headers` - Raw response headers
   - `:pagination` - `%Moco.Pagination{}` struct with page metadata (only for list endpoints)
-
-  ## Example
-
-      {:ok, response} = Moco.Projects.list(client)
-      response.body       #=> [%{"id" => 1, "name" => "Project A"}, ...]
-      response.pagination #=> %Moco.Pagination{page: 1, per_page: 100, total: 42}
 
   """
 

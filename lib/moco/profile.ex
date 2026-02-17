@@ -7,9 +7,9 @@ defmodule Moco.Profile do
 
   ## Example
 
-      {:ok, response} = Moco.Profile.get(client)
-      response.body.firstname  #=> "John"
-      response.body.lastname   #=> "Doe"
+      {:ok, profile} = Moco.Profile.get(client)
+      profile.firstname  #=> "John"
+      profile.lastname   #=> "Doe"
 
   """
 
@@ -20,10 +20,10 @@ defmodule Moco.Profile do
   @doc """
   Returns the current (or impersonated) user's profile.
   """
-  @spec get(Client.t()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec get(Client.t()) :: {:ok, Moco.User.t()} | {:error, Moco.Error.t()}
   def get(client) do
     with {:ok, response} <- Client.get(client, @base_path) do
-      {:ok, %{response | body: Moco.User.from_map(response.body)}}
+      {:ok, Moco.User.from_map(response.body)}
     end
   end
 end

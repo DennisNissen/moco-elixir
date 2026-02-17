@@ -28,10 +28,10 @@ defmodule Moco.PlanningEntries do
   @base_path "/planning_entries"
 
   @doc "Lists planning entries (paginated)."
-  @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) :: {:ok, [Moco.PlanningEntry.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
-      {:ok, %{response | body: Moco.PlanningEntry.from_list(response.body)}}
+      {:ok, Moco.PlanningEntry.from_list(response.body), response.pagination}
     end
   end
 
@@ -44,10 +44,10 @@ defmodule Moco.PlanningEntries do
   end
 
   @doc "Gets a single planning entry by ID."
-  @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec get(Client.t(), integer()) :: {:ok, Moco.PlanningEntry.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
-      {:ok, %{response | body: Moco.PlanningEntry.from_map(response.body)}}
+      {:ok, Moco.PlanningEntry.from_map(response.body)}
     end
   end
 
@@ -56,25 +56,27 @@ defmodule Moco.PlanningEntries do
 
   Required fields: `project_id` or `deal_id`, `starts_on`, `ends_on`, `hours_per_day`.
   """
-  @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec create(Client.t(), map()) :: {:ok, Moco.PlanningEntry.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
     with {:ok, response} <- Client.post(client, @base_path, attrs) do
-      {:ok, %{response | body: Moco.PlanningEntry.from_map(response.body)}}
+      {:ok, Moco.PlanningEntry.from_map(response.body)}
     end
   end
 
   @doc "Updates an existing planning entry."
   @spec update(Client.t(), integer(), map()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, Moco.PlanningEntry.t()} | {:error, Moco.Error.t()}
   def update(client, id, attrs) do
     with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}", attrs) do
-      {:ok, %{response | body: Moco.PlanningEntry.from_map(response.body)}}
+      {:ok, Moco.PlanningEntry.from_map(response.body)}
     end
   end
 
   @doc "Deletes a planning entry."
-  @spec delete(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec delete(Client.t(), integer()) :: {:ok, map()} | {:error, Moco.Error.t()}
   def delete(client, id) do
-    Client.delete(client, "#{@base_path}/#{id}")
+    with {:ok, response} <- Client.delete(client, "#{@base_path}/#{id}") do
+      {:ok, response.body}
+    end
   end
 end

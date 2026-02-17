@@ -26,42 +26,44 @@ defmodule Moco.Tags do
   @base_path "/tags"
 
   @doc "Lists all tags."
-  @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) :: {:ok, [Moco.Tag.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
-      {:ok, %{response | body: Moco.Tag.from_list(response.body)}}
+      {:ok, Moco.Tag.from_list(response.body), response.pagination}
     end
   end
 
   @doc "Gets a single tag by ID."
-  @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec get(Client.t(), integer()) :: {:ok, Moco.Tag.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
-      {:ok, %{response | body: Moco.Tag.from_map(response.body)}}
+      {:ok, Moco.Tag.from_map(response.body)}
     end
   end
 
   @doc "Creates a new tag. Required fields: `name`, `context`."
-  @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec create(Client.t(), map()) :: {:ok, Moco.Tag.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
     with {:ok, response} <- Client.post(client, @base_path, attrs) do
-      {:ok, %{response | body: Moco.Tag.from_map(response.body)}}
+      {:ok, Moco.Tag.from_map(response.body)}
     end
   end
 
   @doc "Updates a tag (name and color only)."
   @spec update(Client.t(), integer(), map()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, Moco.Tag.t()} | {:error, Moco.Error.t()}
   def update(client, id, attrs) do
     with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}", attrs) do
-      {:ok, %{response | body: Moco.Tag.from_map(response.body)}}
+      {:ok, Moco.Tag.from_map(response.body)}
     end
   end
 
   @doc "Deletes a tag. Optionally merge into another tag via `merge_tag_id`."
   @spec delete(Client.t(), integer(), keyword()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, map()} | {:error, Moco.Error.t()}
   def delete(client, id, params \\ []) do
-    Client.delete(client, "#{@base_path}/#{id}", nil, params)
+    with {:ok, response} <- Client.delete(client, "#{@base_path}/#{id}", nil, params) do
+      {:ok, response.body}
+    end
   end
 end
