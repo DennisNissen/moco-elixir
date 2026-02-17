@@ -516,6 +516,9 @@ mix docs
 
 This repository was created and developed with the help of [Claude](https://www.anthropic.com/claude), an AI assistant by Anthropic. The code, tests, and documentation were generated through collaborative AI-assisted development. The software is provided "as is", without warranty of any kind.
 
+> **Warning**
+> AI-generated code can contain subtle bugs, security vulnerabilities, or anti-patterns that look correct at first glance. For open source software that others will depend on, thorough review and testing is essential — treat AI output as you would a junior developer's PR.
+
 ## License
 
 MIT
