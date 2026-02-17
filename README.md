@@ -512,6 +512,10 @@ Generate local documentation with:
 mix docs
 ```
 
+## AI-Assisted Development
+
+This repository was created and developed with the help of [Claude](https://www.anthropic.com/claude), an AI assistant by Anthropic. The code, tests, and documentation were generated through collaborative AI-assisted development. The software is provided "as is", without warranty of any kind.
+
 ## License
 
 MIT
