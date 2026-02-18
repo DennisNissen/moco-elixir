@@ -2,7 +2,7 @@
 
 An Elixir client for the [MOCO](https://www.mocoapp.com) REST API — covering **every** documented endpoint.
 
-MOCO is a project management and time tracking tool used by agencies and service companies. This library provides a complete, idiomatic Elixir interface with automatic pagination, streaming, error handling, and full typespecs.
+MOCO is a project management and time tracking tool used by agencies and service companies. This library provides a complete, idiomatic Elixir interface with typed structs, automatic pagination, streaming, and full typespecs.
 
 ## Installation
 
@@ -22,22 +22,23 @@ end
 # Create a client
 client = Moco.client("yourcompany", "your-api-key")
 
-# List projects
-{:ok, response} = Moco.Projects.list(client)
-projects = response.body
+# List projects (returns typed structs + pagination)
+{:ok, projects, pagination} = Moco.Projects.list(client)
+first = hd(projects)
+first.name  #=> "Website Redesign"
+
+# Get a single resource
+{:ok, project} = Moco.Projects.get(client, 1)
+project.name  #=> "Website Redesign"
 
 # Create a time entry
-{:ok, response} = Moco.Activities.create(client, %{
+{:ok, activity} = Moco.Activities.create(client, %{
   date: "2024-01-15",
   project_id: 42,
   task_id: 10,
   hours: 2.5,
   description: "Working on feature"
 })
-
-# Get a single resource
-{:ok, response} = Moco.Projects.get(client, 1)
-project = response.body
 ```
 
 ## Configuration
@@ -71,22 +72,41 @@ client = Moco.client("yourcompany", "your-api-key", base_url: "http://localhost:
 
 ## Response Format
 
-All API calls return `{:ok, %Moco.Response{}}` or `{:error, %Moco.Error{}}`.
+API functions return unwrapped data directly — no intermediate response wrapper.
 
-### Successful Responses
+### List Functions
+
+List functions return a 3-element success tuple with the data and pagination info:
 
 ```elixir
-{:ok, response} = Moco.Projects.list(client)
+{:ok, projects, pagination} = Moco.Projects.list(client)
 
-response.status     #=> 200
-response.body       #=> [%Moco.Project{id: 1, name: "Project A", ...}, ...]
-response.headers    #=> [{"x-page", "1"}, {"x-total", "42"}, ...]
-response.pagination #=> %Moco.Pagination{page: 1, per_page: 100, total: 42, next_page: nil}
+projects   #=> [%Moco.Project{id: 1, name: "Project A", ...}, ...]
+pagination #=> %Moco.Pagination{page: 1, per_page: 100, total: 42, next_page: nil}
 
-# Access fields with dot notation
-project = hd(response.body)
-project.name   #=> "Project A"
-project.id     #=> 1
+# Access struct fields directly
+hd(projects).name  #=> "Project A"
+```
+
+### Get / Create / Update Functions
+
+Single-resource functions return a 2-element tuple with a typed struct:
+
+```elixir
+{:ok, project} = Moco.Projects.get(client, 1)
+project.name  #=> "Project A"
+project.id    #=> 1
+
+{:ok, project} = Moco.Projects.create(client, %{name: "New Project", ...})
+project.id    #=> 42
+```
+
+### Delete and Action Functions
+
+Delete and other action functions return the raw response body:
+
+```elixir
+{:ok, _body} = Moco.Projects.delete(client, 1)
 ```
 
 ### Error Responses
@@ -117,9 +137,9 @@ MOCO returns paginated results (100 per page). This library offers three strateg
 ### Single Page
 
 ```elixir
-{:ok, response} = Moco.Projects.list(client, page: 2, per_page: 50)
-response.pagination.total     #=> 250
-response.pagination.next_page #=> 3
+{:ok, projects, pagination} = Moco.Projects.list(client, page: 2, per_page: 50)
+pagination.total     #=> 250
+pagination.next_page #=> 3
 ```
 
 ### Eager Fetch All
@@ -146,21 +166,21 @@ Moco.Projects.stream(client)
 
 Every MOCO API endpoint is mapped to a dedicated Elixir module. All modules follow a consistent pattern:
 
-| Function     | Description                                    |
-|-------------|------------------------------------------------|
-| `list/2`     | List resources (single page, paginated)        |
-| `list_all/2` | Fetch all pages eagerly                        |
-| `stream/2`   | Lazy stream across all pages                   |
-| `get/2`      | Get a single resource by ID                    |
-| `create/2`   | Create a new resource                          |
-| `update/3`   | Update an existing resource                    |
-| `delete/2`   | Delete a resource                              |
+| Function     | Returns                                  | Description                                    |
+|-------------|------------------------------------------|------------------------------------------------|
+| `list/2`     | `{:ok, [struct], pagination}`            | List resources (single page, paginated)        |
+| `list_all/2` | `{:ok, [struct]}`                        | Fetch all pages eagerly                        |
+| `stream/2`   | `Stream`                                 | Lazy stream across all pages                   |
+| `get/2`      | `{:ok, struct}`                          | Get a single resource by ID                    |
+| `create/2`   | `{:ok, struct}`                          | Create a new resource                          |
+| `update/3`   | `{:ok, struct}`                          | Update an existing resource                    |
+| `delete/2`   | `{:ok, map}`                             | Delete a resource                              |
 
 Nested resources (e.g., project tasks) include the parent ID as an additional parameter:
 
 ```elixir
-Moco.ProjectTasks.list(client, project_id)
-Moco.ProjectTasks.create(client, project_id, %{name: "Design"})
+{:ok, tasks, _pagination} = Moco.ProjectTasks.list(client, project_id)
+{:ok, task} = Moco.ProjectTasks.create(client, project_id, %{name: "Design"})
 ```
 
 ### Projects & Tasks
@@ -177,7 +197,7 @@ Moco.ProjectTasks.create(client, project_id, %{name: "Design"})
 
 ```elixir
 # Create a project
-{:ok, _} = Moco.Projects.create(client, %{
+{:ok, project} = Moco.Projects.create(client, %{
   name: "Website Redesign",
   currency: "EUR",
   start_date: "2024-01-01",
@@ -192,7 +212,7 @@ Moco.ProjectTasks.create(client, project_id, %{name: "Design"})
 {:ok, _} = Moco.Projects.archive(client, 1)
 
 # List tasks for a project
-{:ok, response} = Moco.ProjectTasks.list(client, 1)
+{:ok, tasks, _pagination} = Moco.ProjectTasks.list(client, 1)
 ```
 
 ### Time Tracking
@@ -204,7 +224,7 @@ Moco.ProjectTasks.create(client, project_id, %{name: "Design"})
 
 ```elixir
 # Track time
-{:ok, _} = Moco.Activities.create(client, %{
+{:ok, activity} = Moco.Activities.create(client, %{
   date: "2024-01-15",
   project_id: 42,
   task_id: 10,
@@ -241,9 +261,9 @@ Moco.ProjectTasks.create(client, project_id, %{name: "Design"})
 | `Moco.Units` | Teams / departments |
 
 ```elixir
-{:ok, response} = Moco.Users.list(client, include_archived: false)
-{:ok, response} = Moco.UserEmployments.list(client, 123)
-{:ok, response} = Moco.Units.list(client)
+{:ok, users, _pagination} = Moco.Users.list(client, include_archived: false)
+{:ok, employments, _pagination} = Moco.UserEmployments.list(client, 123)
+{:ok, units, _pagination} = Moco.Units.list(client)
 ```
 
 ### CRM
@@ -257,21 +277,21 @@ Moco.ProjectTasks.create(client, project_id, %{name: "Design"})
 
 ```elixir
 # Create a company
-{:ok, _} = Moco.Companies.create(client, %{
+{:ok, company} = Moco.Companies.create(client, %{
   name: "Acme Corp",
   type: "customer",
   currency: "EUR"
 })
 
 # Add a contact
-{:ok, _} = Moco.Contacts.create(client, %{
+{:ok, contact} = Moco.Contacts.create(client, %{
   firstname: "Jane",
   lastname: "Doe",
   company_id: 1
 })
 
 # Track a deal
-{:ok, _} = Moco.Deals.create(client, %{
+{:ok, deal} = Moco.Deals.create(client, %{
   name: "Website Project",
   currency: "EUR",
   money: 50000,
@@ -292,7 +312,7 @@ Moco.ProjectTasks.create(client, project_id, %{name: "Design"})
 
 ```elixir
 # Create an invoice
-{:ok, _} = Moco.Invoices.create(client, %{
+{:ok, invoice} = Moco.Invoices.create(client, %{
   customer_id: 42,
   recipient_address: "Acme Corp\n123 Main St",
   date: "2024-01-15",
@@ -306,8 +326,8 @@ Moco.ProjectTasks.create(client, project_id, %{name: "Design"})
 })
 
 # Download PDF
-{:ok, response} = Moco.Invoices.pdf(client, 1)
-File.write!("invoice.pdf", response.body)
+{:ok, pdf_data} = Moco.Invoices.pdf(client, 1)
+File.write!("invoice.pdf", pdf_data)
 
 # Send by email
 {:ok, _} = Moco.Invoices.send_email(client, 1, %{
@@ -317,7 +337,7 @@ File.write!("invoice.pdf", response.body)
 })
 
 # Record a payment
-{:ok, _} = Moco.InvoicePayments.create(client, 1, %{
+{:ok, payment} = Moco.InvoicePayments.create(client, 1, %{
   date: "2024-02-10",
   paid_total: 1500.0,
   currency: "EUR"
@@ -337,9 +357,9 @@ File.write!("invoice.pdf", response.body)
 | `Moco.Receipts` | Expense receipts |
 
 ```elixir
-{:ok, response} = Moco.Purchases.list(client, date_from: "2024-01-01")
-{:ok, response} = Moco.PurchaseCategories.list(client)
-{:ok, response} = Moco.Receipts.list(client, period: "2024-01")
+{:ok, purchases, _pagination} = Moco.Purchases.list(client, date_from: "2024-01-01")
+{:ok, categories, _pagination} = Moco.PurchaseCategories.list(client)
+{:ok, receipts, _pagination} = Moco.Receipts.list(client, period: "2024-01")
 ```
 
 ### Planning & Scheduling
@@ -353,13 +373,13 @@ Absence codes: `1` = Unplannable, `2` = Public holiday, `3` = Sick day, `4` = Va
 
 ```elixir
 # Schedule a vacation
-{:ok, _} = Moco.Schedules.create(client, %{
+{:ok, schedule} = Moco.Schedules.create(client, %{
   date: "2024-07-15",
   absence_code: 4
 })
 
 # Plan a resource assignment
-{:ok, _} = Moco.PlanningEntries.create(client, %{
+{:ok, entry} = Moco.PlanningEntries.create(client, %{
   date: "2024-02-01",
   user_id: 1,
   project_id: 42,
@@ -377,7 +397,7 @@ Absence codes: `1` = Unplannable, `2` = Public holiday, `3` = Sick day, `4` = Va
 
 ```elixir
 # Add a comment to a project
-{:ok, _} = Moco.Comments.create(client, %{
+{:ok, comment} = Moco.Comments.create(client, %{
   commentable_type: "Project",
   commentable_id: 42,
   text: "Kickoff meeting scheduled for Monday."
@@ -399,10 +419,10 @@ Absence codes: `1` = Unplannable, `2` = Public holiday, `3` = Sick day, `4` = Va
 | `Moco.VatCodes` | Available VAT code definitions |
 
 ```elixir
-{:ok, response} = Moco.Reports.absences(client, year: 2024)
-{:ok, response} = Moco.Reports.utilization(client, from: "2024-01-01", to: "2024-12-31")
-{:ok, response} = Moco.Reports.cashflow(client, from: "2024-01-01", to: "2024-12-31")
-{:ok, response} = Moco.VatCodes.list(client)
+{:ok, absences, _pagination} = Moco.Reports.absences(client, year: 2024)
+{:ok, utilization, _pagination} = Moco.Reports.utilization(client, from: "2024-01-01", to: "2024-12-31")
+{:ok, cashflow} = Moco.Reports.cashflow(client, from: "2024-01-01", to: "2024-12-31")
+{:ok, vat_codes, _pagination} = Moco.VatCodes.list(client)
 ```
 
 ### Account Settings
@@ -420,7 +440,7 @@ Absence codes: `1` = Unplannable, `2` = Public holiday, `3` = Sick day, `4` = Va
 
 ```elixir
 # Manage webhooks
-{:ok, _} = Moco.Account.WebHooks.create(client, %{
+{:ok, webhook} = Moco.Account.WebHooks.create(client, %{
   target: "https://example.com/hooks/moco",
   event: "activity"
 })
@@ -428,7 +448,7 @@ Absence codes: `1` = Unplannable, `2` = Public holiday, `3` = Sick day, `4` = Va
 {:ok, _} = Moco.Account.WebHooks.disable(client, 1)
 
 # Custom properties
-{:ok, response} = Moco.Account.CustomProperties.list(client)
+{:ok, properties, _pagination} = Moco.Account.CustomProperties.list(client)
 ```
 
 ### Authentication
@@ -440,11 +460,11 @@ Absence codes: `1` = Unplannable, `2` = Public holiday, `3` = Sick day, `4` = Va
 
 ```elixir
 # Authenticate and retrieve API key
-{:ok, response} = Moco.Session.create(client, %{email: "user@example.com", password: "secret"})
-api_key = response.body[:api_key]
+{:ok, session} = Moco.Session.create(client, %{email: "user@example.com", password: "secret"})
+api_key = session[:api_key]
 
 # Get current user profile
-{:ok, response} = Moco.Profile.get(client)
+{:ok, profile} = Moco.Profile.get(client)
 ```
 
 ## Error Handling
@@ -453,8 +473,8 @@ All functions return tagged tuples for explicit error handling:
 
 ```elixir
 case Moco.Projects.get(client, id) do
-  {:ok, response} ->
-    IO.puts("Project: #{response.body.name}")
+  {:ok, project} ->
+    IO.puts("Project: #{project.name}")
 
   {:error, %Moco.Error{status: 404}} ->
     IO.puts("Project not found")
@@ -467,11 +487,24 @@ case Moco.Projects.get(client, id) do
 end
 ```
 
+For list functions, pattern-match on the 3-element tuple:
+
+```elixir
+case Moco.Projects.list(client) do
+  {:ok, projects, pagination} ->
+    IO.puts("Found #{pagination.total} projects")
+    Enum.each(projects, &IO.puts(&1.name))
+
+  {:error, error} ->
+    IO.puts("Error: #{error.message}")
+end
+```
+
 `Moco.Error` is an exception, so you can also `raise` it:
 
 ```elixir
-{:ok, response} = Moco.Projects.get(client, id)
-# or let it raise on error
+{:ok, project} = Moco.Projects.get(client, id)
+# raises MatchError on error tuples
 ```
 
 ## Rate Limiting
@@ -480,7 +513,7 @@ MOCO allows **120 requests per 2-minute window** (standard plan) or **360 reques
 
 ## Testing
 
-The library includes a comprehensive test suite with 292 tests. Tests use a Plug-based mock server (`Moco.MockServer`) injected via Req's `:plug` adapter — no real HTTP server is started.
+The library includes a comprehensive test suite. Tests use a Plug-based mock server (`Moco.MockServer`) injected via Req's `:plug` adapter — no real HTTP server is started.
 
 ```bash
 mix test
@@ -496,8 +529,8 @@ defmodule MyApp.MocoTest do
 
   test "fetches projects" do
     client = Moco.Client.new("test", "test-key", plug: Moco.MockServer)
-    {:ok, response} = Moco.Projects.list(client)
-    assert is_list(response.body)
+    {:ok, projects, _pagination} = Moco.Projects.list(client)
+    assert is_list(projects)
   end
 end
 ```
