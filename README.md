@@ -1,5 +1,7 @@
 # Moco
 
+> **Built with [Claude Code](https://docs.anthropic.com/en/docs/claude-code)** — This entire library (code, tests, and documentation) was generated through AI-assisted development using Claude by Anthropic. See [AI-Assisted Development](#ai-assisted-development) for details.
+
 An Elixir client for the [MOCO](https://www.mocoapp.com) REST API — covering **every** documented endpoint.
 
 MOCO is a project management and time tracking tool used by agencies and service companies. This library provides a complete, idiomatic Elixir interface with typed structs, automatic pagination, streaming, and full typespecs.
