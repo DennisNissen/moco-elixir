@@ -7,12 +7,12 @@ defmodule Moco.Projects do
 
   ## Listing Projects
 
-      {:ok, response} = Moco.Projects.list(client, include_archived: true)
+      {:ok, projects, _pagination} = Moco.Projects.list(client, include_archived: true)
       {:ok, all} = Moco.Projects.list_all(client, leader_id: 5)
 
   ## Creating a Project
 
-      {:ok, response} = Moco.Projects.create(client, %{
+      {:ok, project} = Moco.Projects.create(client, %{
         name: "Website Redesign",
         currency: "EUR",
         start_date: "2024-01-01",
@@ -42,10 +42,10 @@ defmodule Moco.Projects do
   @base_path "/projects"
 
   @doc "Lists projects (paginated). See module docs for available filters."
-  @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) :: {:ok, [Moco.Project.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
-      {:ok, %{response | body: Moco.Project.from_list(response.body)}}
+      {:ok, Moco.Project.from_list(response.body), response.pagination}
     end
   end
 
@@ -64,18 +64,18 @@ defmodule Moco.Projects do
   end
 
   @doc "Lists projects assigned to the authenticated user."
-  @spec assigned(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec assigned(Client.t(), keyword()) :: {:ok, [Moco.Project.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def assigned(client, params \\ []) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/assigned", params) do
-      {:ok, %{response | body: Moco.Project.from_list(response.body)}}
+      {:ok, Moco.Project.from_list(response.body), response.pagination}
     end
   end
 
   @doc "Gets a single project by ID."
-  @spec get(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec get(Client.t(), integer()) :: {:ok, Moco.Project.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
-      {:ok, %{response | body: Moco.Project.from_map(response.body)}}
+      {:ok, Moco.Project.from_map(response.body)}
     end
   end
 
@@ -85,76 +85,86 @@ defmodule Moco.Projects do
   Required fields: `name`, `currency`, `start_date`, `finish_date`,
   `fixed_price`, `retainer`, `leader_id`, `customer_id`.
   """
-  @spec create(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec create(Client.t(), map()) :: {:ok, Moco.Project.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
     with {:ok, response} <- Client.post(client, @base_path, attrs) do
-      {:ok, %{response | body: Moco.Project.from_map(response.body)}}
+      {:ok, Moco.Project.from_map(response.body)}
     end
   end
 
   @doc "Updates an existing project."
   @spec update(Client.t(), integer(), map()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, Moco.Project.t()} | {:error, Moco.Error.t()}
   def update(client, id, attrs) do
     with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}", attrs) do
-      {:ok, %{response | body: Moco.Project.from_map(response.body)}}
+      {:ok, Moco.Project.from_map(response.body)}
     end
   end
 
   @doc "Deletes a project. Only possible if it has no activities, invoices, offers, or expenses."
-  @spec delete(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec delete(Client.t(), integer()) :: {:ok, map()} | {:error, Moco.Error.t()}
   def delete(client, id) do
-    Client.delete(client, "#{@base_path}/#{id}")
+    with {:ok, response} <- Client.delete(client, "#{@base_path}/#{id}") do
+      {:ok, response.body}
+    end
   end
 
   @doc "Archives a project."
-  @spec archive(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec archive(Client.t(), integer()) :: {:ok, Moco.Project.t()} | {:error, Moco.Error.t()}
   def archive(client, id) do
     with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/archive") do
-      {:ok, %{response | body: Moco.Project.from_map(response.body)}}
+      {:ok, Moco.Project.from_map(response.body)}
     end
   end
 
   @doc "Unarchives a project."
-  @spec unarchive(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec unarchive(Client.t(), integer()) :: {:ok, Moco.Project.t()} | {:error, Moco.Error.t()}
   def unarchive(client, id) do
     with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/unarchive") do
-      {:ok, %{response | body: Moco.Project.from_map(response.body)}}
+      {:ok, Moco.Project.from_map(response.body)}
     end
   end
 
   @doc "Gets the project's business report."
-  @spec report(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec report(Client.t(), integer()) :: {:ok, Moco.ProjectReport.t()} | {:error, Moco.Error.t()}
   def report(client, id) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}/report") do
-      {:ok, %{response | body: Moco.ProjectReport.from_map(response.body)}}
+      {:ok, Moco.ProjectReport.from_map(response.body)}
     end
   end
 
   @doc "Enables report sharing for a project. Returns a public URL."
-  @spec share(Client.t(), integer()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec share(Client.t(), integer()) :: {:ok, map()} | {:error, Moco.Error.t()}
   def share(client, id) do
-    Client.put(client, "#{@base_path}/#{id}/share")
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/share") do
+      {:ok, response.body}
+    end
   end
 
   @doc "Disables report sharing for a project."
   @spec disable_share(Client.t(), integer()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, map()} | {:error, Moco.Error.t()}
   def disable_share(client, id) do
-    Client.put(client, "#{@base_path}/#{id}/disable_share")
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/disable_share") do
+      {:ok, response.body}
+    end
   end
 
   @doc "Assigns a project to a project group."
   @spec assign_project_group(Client.t(), integer(), map()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, map()} | {:error, Moco.Error.t()}
   def assign_project_group(client, id, attrs) do
-    Client.put(client, "#{@base_path}/#{id}/assign_project_group", attrs)
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/assign_project_group", attrs) do
+      {:ok, response.body}
+    end
   end
 
   @doc "Unassigns a project from its project group."
   @spec unassign_project_group(Client.t(), integer()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, map()} | {:error, Moco.Error.t()}
   def unassign_project_group(client, id) do
-    Client.put(client, "#{@base_path}/#{id}/unassign_project_group")
+    with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/unassign_project_group") do
+      {:ok, response.body}
+    end
   end
 end

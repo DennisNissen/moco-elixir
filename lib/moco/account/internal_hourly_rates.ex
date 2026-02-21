@@ -20,16 +20,18 @@ defmodule Moco.Account.InternalHourlyRates do
   @base_path "/account/internal_hourly_rates"
 
   @doc "Gets internal hourly rates."
-  @spec list(Client.t(), keyword()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) :: {:ok, list(map()), Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
-      {:ok, %{response | body: Enum.map(response.body, &Moco.Schema.atomize_keys/1)}}
+      {:ok, Enum.map(response.body, &Moco.Schema.atomize_keys/1), response.pagination}
     end
   end
 
   @doc "Updates internal hourly rates."
-  @spec update(Client.t(), map()) :: {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+  @spec update(Client.t(), map()) :: {:ok, map()} | {:error, Moco.Error.t()}
   def update(client, attrs) do
-    Client.patch(client, @base_path, attrs)
+    with {:ok, response} <- Client.patch(client, @base_path, attrs) do
+      {:ok, response.body}
+    end
   end
 end

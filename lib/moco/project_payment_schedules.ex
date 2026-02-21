@@ -27,53 +27,55 @@ defmodule Moco.ProjectPaymentSchedules do
 
   @doc "Lists all payment schedules across all projects."
   @spec list_all_projects(Client.t(), keyword()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, [Moco.ProjectPaymentSchedule.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list_all_projects(client, params \\ []) do
     with {:ok, response} <- Client.get(client, "/projects/payment_schedules", params) do
-      {:ok, %{response | body: Moco.ProjectPaymentSchedule.from_list(response.body)}}
+      {:ok, Moco.ProjectPaymentSchedule.from_list(response.body), response.pagination}
     end
   end
 
   @doc "Lists payment schedules for a project."
   @spec list(Client.t(), integer(), keyword()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, [Moco.ProjectPaymentSchedule.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, project_id, params \\ []) do
     with {:ok, response} <- Client.get(client, base_path(project_id), params) do
-      {:ok, %{response | body: Moco.ProjectPaymentSchedule.from_list(response.body)}}
+      {:ok, Moco.ProjectPaymentSchedule.from_list(response.body), response.pagination}
     end
   end
 
   @doc "Gets a single payment schedule."
   @spec get(Client.t(), integer(), integer()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, Moco.ProjectPaymentSchedule.t()} | {:error, Moco.Error.t()}
   def get(client, project_id, schedule_id) do
     with {:ok, response} <- Client.get(client, "#{base_path(project_id)}/#{schedule_id}") do
-      {:ok, %{response | body: Moco.ProjectPaymentSchedule.from_map(response.body)}}
+      {:ok, Moco.ProjectPaymentSchedule.from_map(response.body)}
     end
   end
 
   @doc "Creates a new payment schedule. Required fields: `net_total`, `date`."
   @spec create(Client.t(), integer(), map()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, Moco.ProjectPaymentSchedule.t()} | {:error, Moco.Error.t()}
   def create(client, project_id, attrs) do
     with {:ok, response} <- Client.post(client, base_path(project_id), attrs) do
-      {:ok, %{response | body: Moco.ProjectPaymentSchedule.from_map(response.body)}}
+      {:ok, Moco.ProjectPaymentSchedule.from_map(response.body)}
     end
   end
 
   @doc "Updates an existing payment schedule."
   @spec update(Client.t(), integer(), integer(), map()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, Moco.ProjectPaymentSchedule.t()} | {:error, Moco.Error.t()}
   def update(client, project_id, schedule_id, attrs) do
     with {:ok, response} <- Client.put(client, "#{base_path(project_id)}/#{schedule_id}", attrs) do
-      {:ok, %{response | body: Moco.ProjectPaymentSchedule.from_map(response.body)}}
+      {:ok, Moco.ProjectPaymentSchedule.from_map(response.body)}
     end
   end
 
   @doc "Deletes a payment schedule."
   @spec delete(Client.t(), integer(), integer()) ::
-          {:ok, Moco.Response.t()} | {:error, Moco.Error.t()}
+          {:ok, map()} | {:error, Moco.Error.t()}
   def delete(client, project_id, schedule_id) do
-    Client.delete(client, "#{base_path(project_id)}/#{schedule_id}")
+    with {:ok, response} <- Client.delete(client, "#{base_path(project_id)}/#{schedule_id}") do
+      {:ok, response.body}
+    end
   end
 end

@@ -1,8 +1,8 @@
-# MOCO Elixir API Client - Implementation Plan
+# MOCO Elixir API Client - Architecture
 
 ## Overview
 
-Build an Elixir client library for the [MOCO](https://mocoapp.com) REST API (`/api/v1/`), covering all documented endpoints. The library should be idiomatic Elixir, well-tested, and easy to use.
+An Elixir client library for the [MOCO](https://mocoapp.com) REST API (`/api/v1/`), covering all documented endpoints. The library is idiomatic Elixir with typed structs, automatic pagination, streaming, and full typespecs.
 
 ---
 
@@ -34,13 +34,19 @@ Build an Elixir client library for the [MOCO](https://mocoapp.com) REST API (`/a
 
 ```
 lib/
-  moco.ex                          # Top-level module, client struct, convenience
+  moco.ex                          # Top-level module, client factory
   moco/
     client.ex                      # Client struct & HTTP request execution
-    config.ex                      # Configuration (subdomain, api_key, options)
-    response.ex                    # Response struct wrapping status, body, headers, pagination
+    response.ex                    # Internal response struct (status, body, headers, pagination)
     error.ex                       # Error struct & exception
-    pagination.ex                  # Pagination helpers (auto-paginate, stream)
+    pagination.ex                  # Pagination struct & helpers (list_all, stream)
+    schema.ex                      # Shared struct helpers (atomize_keys, from_map, from_list)
+    # --- Typed structs (one per API resource) ---
+    project.ex                     # %Moco.Project{}
+    activity.ex                    # %Moco.Activity{}
+    company.ex                     # %Moco.Company{}
+    contact.ex                     # %Moco.Contact{}
+    ...                            # (one struct module per resource type)
     # --- Resource modules (one per API resource group) ---
     activities.ex                  # Activities (time entries)
     companies.ex                   # Companies
@@ -51,6 +57,7 @@ lib/
     invoices.ex                    # Invoices
     invoice_payments.ex            # Invoice payments
     invoice_reminders.ex           # Invoice reminders
+    invoice_bookkeeping_exports.ex # Invoice bookkeeping exports
     offers.ex                      # Offers
     planning_entries.ex            # Planning entries
     projects.ex                    # Projects
@@ -64,6 +71,8 @@ lib/
     purchase_categories.ex         # Purchase categories
     purchase_drafts.ex             # Purchase drafts
     purchase_payments.ex           # Purchase payments
+    purchase_bookkeeping_exports.ex # Purchase bookkeeping exports
+    purchase_budgets.ex            # Purchase budgets
     receipts.ex                    # Receipts
     schedules.ex                   # Schedules (absences)
     session.ex                     # Session (auth verification, key retrieval)
@@ -93,6 +102,7 @@ test/
     client_test.exs                # Client unit tests
     pagination_test.exs            # Pagination tests
     # One test file per resource module...
+  moco_test.exs                    # Integration tests for all resource modules
   test_helper.exs
   support/
     mock_server.ex                 # Plug-based mock for integration tests
@@ -107,16 +117,16 @@ client = Moco.client("mycompany", "my-api-key")
 # Optionally with impersonation
 client = Moco.client("mycompany", "my-api-key", impersonate_user_id: 123)
 
-# Use resource functions
-{:ok, projects} = Moco.Projects.list(client, leader_id: 5)
+# Use resource functions — responses are unwrapped
+{:ok, projects, pagination} = Moco.Projects.list(client, leader_id: 5)
 {:ok, project} = Moco.Projects.get(client, 42)
 {:ok, project} = Moco.Projects.create(client, %{name: "New Project", ...})
 {:ok, project} = Moco.Projects.update(client, 42, %{name: "Updated"})
-{:ok, _} = Moco.Projects.delete(client, 42)
+{:ok, _body} = Moco.Projects.delete(client, 42)
 {:ok, _} = Moco.Projects.archive(client, 42)
 
 # Nested resources
-{:ok, tasks} = Moco.ProjectTasks.list(client, project_id: 42)
+{:ok, tasks, _pagination} = Moco.ProjectTasks.list(client, 42)
 {:ok, task} = Moco.ProjectTasks.create(client, 42, %{name: "Design"})
 
 # Pagination
@@ -132,18 +142,97 @@ defstruct [:subdomain, :api_key, :base_url, :req, opts: []]
 
 The client pre-builds a `Req` request struct with base URL, auth header, and JSON handling. Each resource function calls through `Moco.Client.request/4` which handles the actual HTTP call, error wrapping, and pagination header parsing.
 
-### Response & Error Handling
+### Response Patterns
+
+The internal `Moco.Response` struct wraps raw HTTP responses:
 
 ```elixir
-# Success
-{:ok, %Moco.Response{status: 200, body: %{...}, headers: %{}, pagination: %Moco.Pagination{}}}
+%Moco.Response{status: 200, body: %{...}, headers: [...], pagination: %Moco.Pagination{}}
+```
 
+Each API module unwraps the response before returning to the caller. There are five patterns:
+
+#### 1. List (paginated) — returns `{:ok, [struct], pagination}`
+
+```elixir
+def list(client, params \\ []) do
+  with {:ok, response} <- Client.get(client, @base_path, params) do
+    {:ok, Moco.Project.from_list(response.body), response.pagination}
+  end
+end
+```
+
+#### 2. Single struct — returns `{:ok, struct}`
+
+```elixir
+def get(client, id) do
+  with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
+    {:ok, Moco.Project.from_map(response.body)}
+  end
+end
+```
+
+#### 3. Pass-through — returns `{:ok, map()}`
+
+For deletes, bulk operations, and other actions:
+
+```elixir
+def delete(client, id) do
+  with {:ok, response} <- Client.delete(client, "#{@base_path}/#{id}") do
+    {:ok, response.body}
+  end
+end
+```
+
+#### 4. List atomized — returns `{:ok, [map()], pagination}`
+
+For endpoints without dedicated struct types (reports, hourly rates):
+
+```elixir
+def absences(client, params \\ []) do
+  with {:ok, response} <- Client.get(client, "#{@base_path}/absences", params) do
+    {:ok, Enum.map(response.body, &Moco.Schema.atomize_keys/1), response.pagination}
+  end
+end
+```
+
+#### 5. Single atomized — returns `{:ok, map()}`
+
+For endpoints returning a single untyped map:
+
+```elixir
+def verify(client) do
+  with {:ok, response} <- Client.get(client, @base_path) do
+    {:ok, Moco.Schema.atomize_keys(response.body)}
+  end
+end
+```
+
+### Error Handling
+
+```elixir
 # Error
 {:error, %Moco.Error{status: 422, message: "Name can't be blank", body: %{...}}}
 
 # Rate limited (automatic retry with backoff, configurable)
 {:error, %Moco.Error{status: 429, message: "Rate limit exceeded"}}
 ```
+
+### Typed Structs
+
+Each API resource has a dedicated struct module with `from_map/1` and `from_list/1` functions:
+
+```elixir
+defmodule Moco.Project do
+  use Moco.Schema
+
+  defstruct [:id, :name, :active, :customer, :leader, ...]
+
+  @type t :: %__MODULE__{id: integer(), name: String.t(), ...}
+end
+```
+
+The `use Moco.Schema` macro provides `from_map/1` (atomize keys + struct) and `from_list/1` (maps over a list).
 
 ### Pagination
 
@@ -159,172 +248,13 @@ Helper functions:
 
 ### Rate Limiting
 
-Use `Req`'s built-in retry middleware configured to retry on 429 responses with exponential backoff. Configurable via client options.
-
----
-
-## Implementation Phases
-
-### Phase 1: Project Scaffolding
-1. Create `mix.exs` with project metadata and dependencies (`req`, `jason`)
-2. Create `.gitignore`, `.formatter.exs`
-3. Create `config/config.exs`
-4. Create `test/test_helper.exs`
-5. Run `mix deps.get`
-
-### Phase 2: Core Infrastructure
-1. `Moco` — top-level module with `client/2,3` convenience function
-2. `Moco.Client` — client struct, `request/4-5` function that executes HTTP calls
-3. `Moco.Response` — response struct with pagination metadata
-4. `Moco.Error` — error struct/exception
-5. `Moco.Pagination` — pagination struct + `list_all` and `stream` helpers
-6. Tests for core infrastructure using a mock/stub approach
-
-### Phase 3: Resource Modules (High Priority)
-Implement the most commonly used endpoints first:
-1. `Moco.Session` — authentication verification
-2. `Moco.Profile` — current user
-3. `Moco.Projects` — full CRUD + archive/unarchive/report
-4. `Moco.ProjectTasks` — full CRUD
-5. `Moco.Activities` — full CRUD + timer + bulk + disregard
-6. `Moco.Users` — full CRUD + performance report
-7. `Moco.Companies` — full CRUD + archive/unarchive
-8. `Moco.Contacts` — full CRUD
-9. `Moco.Units` — full CRUD
-
-### Phase 4: Resource Modules (Financial)
-1. `Moco.Invoices` — full CRUD + PDF + status + email + attachments
-2. `Moco.InvoicePayments` — full CRUD + bulk
-3. `Moco.InvoiceReminders` — full CRUD + email
-4. `Moco.Offers` — full CRUD + PDF + status + email + attachments + customer approval
-5. `Moco.Purchases` — full CRUD + document upload + status
-6. `Moco.PurchaseCategories` — read-only
-7. `Moco.PurchaseDrafts` — list + get + PDF + delete
-8. `Moco.PurchasePayments` — full CRUD + bulk
-9. `Moco.Receipts` — full CRUD
-
-### Phase 5: Resource Modules (Planning & HR)
-1. `Moco.Deals` — full CRUD
-2. `Moco.DealCategories` — full CRUD
-3. `Moco.Schedules` — full CRUD (absences)
-4. `Moco.PlanningEntries` — full CRUD
-5. `Moco.UserPresences` — full CRUD + touch (clock in/out)
-6. `Moco.UserEmployments` — full CRUD
-7. `Moco.UserHolidays` — full CRUD
-8. `Moco.UserWorkTimeAdjustments` — full CRUD
-9. `Moco.UserRoles` — read-only
-10. `Moco.ProjectContracts` — full CRUD
-11. `Moco.ProjectExpenses` — full CRUD + bulk + disregard
-12. `Moco.ProjectRecurringExpenses` — full CRUD + manual recurrence
-13. `Moco.ProjectPaymentSchedules` — full CRUD
-14. `Moco.ProjectGroups` — read-only
-
-### Phase 6: Resource Modules (Metadata & Settings)
-1. `Moco.Comments` — full CRUD + bulk
-2. `Moco.Tags` — full CRUD
-3. `Moco.Taggings` — get + add + replace + remove
-4. `Moco.VatCodes` — read-only (sales + purchases)
-5. `Moco.Reports` — absences, cashflow, finance, utilization
-6. `Moco.Account.FixedCosts` — read-only
-7. `Moco.Account.HourlyRates` — read-only
-8. `Moco.Account.InternalHourlyRates` — get + update
-9. `Moco.Account.CustomProperties` — full CRUD
-10. `Moco.Account.TaskTemplates` — full CRUD
-11. `Moco.Account.ExpenseTemplates` — full CRUD
-12. `Moco.Account.CatalogServices` — full CRUD (with nested items)
-13. `Moco.Account.WebHooks` — full CRUD + enable/disable
-14. `Moco.Invoices.BookkeepingExports` — list + get + create
-15. `Moco.Purchases.BookkeepingExports` — list + get + create
-16. `Moco.Purchases.Budgets` — read-only
-
-### Phase 7: Documentation & Polish
-1. Add `@moduledoc` and `@doc` with `@spec` typespecs to all public functions
-2. Write a comprehensive `README.md` with usage examples
-3. Add `ex_doc` dependency for documentation generation
-4. Ensure consistent error handling across all modules
-5. Publish to Hex (optional, user decision)
-
----
-
-## Resource Module Pattern
-
-Each resource module follows a consistent pattern using a shared helper to reduce boilerplate:
-
-```elixir
-defmodule Moco.Projects do
-  @moduledoc "Operations on MOCO Projects."
-
-  alias Moco.Client
-
-  @base_path "/projects"
-
-  def list(client, params \\ []) do
-    Client.get(client, @base_path, params)
-  end
-
-  def list_all(client, params \\ []) do
-    Client.get_all(client, @base_path, params)
-  end
-
-  def stream(client, params \\ []) do
-    Client.stream(client, @base_path, params)
-  end
-
-  def get(client, id) do
-    Client.get(client, "#{@base_path}/#{id}")
-  end
-
-  def create(client, attrs) do
-    Client.post(client, @base_path, attrs)
-  end
-
-  def update(client, id, attrs) do
-    Client.put(client, "#{@base_path}/#{id}", attrs)
-  end
-
-  def delete(client, id) do
-    Client.delete(client, "#{@base_path}/#{id}")
-  end
-
-  def archive(client, id) do
-    Client.put(client, "#{@base_path}/#{id}/archive")
-  end
-
-  def unarchive(client, id) do
-    Client.put(client, "#{@base_path}/#{id}/unarchive")
-  end
-
-  def report(client, id) do
-    Client.get(client, "#{@base_path}/#{id}/report")
-  end
-end
-```
-
-Nested resources follow the same pattern with parent ID:
-
-```elixir
-defmodule Moco.ProjectTasks do
-  alias Moco.Client
-
-  defp base_path(project_id), do: "/projects/#{project_id}/tasks"
-
-  def list(client, project_id, params \\ []) do
-    Client.get(client, base_path(project_id), params)
-  end
-
-  def create(client, project_id, attrs) do
-    Client.post(client, base_path(project_id), attrs)
-  end
-
-  # ...
-end
-```
+Uses `Req`'s built-in retry middleware configured to retry on 429 responses with exponential backoff. Configurable via client options.
 
 ---
 
 ## Key Technical Considerations
 
-1. **No typespecs for API response bodies** — The API returns dynamic JSON. We return decoded maps, not custom structs, to stay flexible and avoid breaking on API changes.
+1. **Typed structs for API responses** — Each resource type has a dedicated struct (e.g., `%Moco.Project{}`, `%Moco.Activity{}`) for type safety and dot-access.
 2. **Keyword list params** — Filter/query parameters are passed as keyword lists for ergonomic Elixir usage, converted to query strings internally.
 3. **Map attrs** — Create/update bodies are passed as maps, encoded to JSON internally.
 4. **PDF endpoints** — For `/invoices/{id}.pdf` etc., return raw binary response body.
