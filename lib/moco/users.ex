@@ -24,7 +24,8 @@ defmodule Moco.Users do
   @base_path "/users"
 
   @doc "Lists users (paginated)."
-  @spec list(Client.t(), keyword()) :: {:ok, [Moco.User.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.User.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Moco.User.from_list(response.body), response.pagination}

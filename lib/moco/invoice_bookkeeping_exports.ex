@@ -16,7 +16,8 @@ defmodule Moco.InvoiceBookkeepingExports do
 
   @doc "Lists all invoice bookkeeping exports."
   @spec list(Client.t(), keyword()) ::
-          {:ok, [Moco.InvoiceBookkeepingExport.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+          {:ok, [Moco.InvoiceBookkeepingExport.t()], Moco.Pagination.t()}
+          | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Moco.InvoiceBookkeepingExport.from_list(response.body), response.pagination}

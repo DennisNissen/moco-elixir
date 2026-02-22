@@ -17,7 +17,8 @@ defmodule Moco.DealCategories do
   @base_path "/deal_categories"
 
   @doc "Lists all deal categories."
-  @spec list(Client.t(), keyword()) :: {:ok, [Moco.DealCategory.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.DealCategory.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Moco.DealCategory.from_list(response.body), response.pagination}

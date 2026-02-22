@@ -177,7 +177,8 @@ defmodule Moco.Invoices do
   @spec delete_attachment(Client.t(), integer(), integer()) ::
           {:ok, map()} | {:error, Moco.Error.t()}
   def delete_attachment(client, invoice_id, attachment_id) do
-    with {:ok, response} <- Client.delete(client, "#{@base_path}/#{invoice_id}/attachments/#{attachment_id}") do
+    with {:ok, response} <-
+           Client.delete(client, "#{@base_path}/#{invoice_id}/attachments/#{attachment_id}") do
       {:ok, response.body}
     end
   end

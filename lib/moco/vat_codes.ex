@@ -20,7 +20,8 @@ defmodule Moco.VatCodes do
   alias Moco.Client
 
   @doc "Lists sales VAT codes."
-  @spec sales(Client.t(), keyword()) :: {:ok, [Moco.VatCode.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec sales(Client.t(), keyword()) ::
+          {:ok, [Moco.VatCode.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def sales(client, params \\ []) do
     with {:ok, response} <- Client.get(client, "/vat_code_sales", params) do
       {:ok, Moco.VatCode.from_list(response.body), response.pagination}
@@ -36,7 +37,8 @@ defmodule Moco.VatCodes do
   end
 
   @doc "Lists purchase VAT codes."
-  @spec purchases(Client.t(), keyword()) :: {:ok, [Moco.VatCode.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec purchases(Client.t(), keyword()) ::
+          {:ok, [Moco.VatCode.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def purchases(client, params \\ []) do
     with {:ok, response} <- Client.get(client, "/vat_code_purchases", params) do
       {:ok, Moco.VatCode.from_list(response.body), response.pagination}

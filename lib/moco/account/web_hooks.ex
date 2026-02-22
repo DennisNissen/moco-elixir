@@ -28,7 +28,8 @@ defmodule Moco.Account.WebHooks do
   @base_path "/account/web_hooks"
 
   @doc "Lists all webhooks."
-  @spec list(Client.t(), keyword()) :: {:ok, [Moco.Account.WebHook.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.Account.WebHook.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Moco.Account.WebHook.from_list(response.body), response.pagination}
@@ -61,7 +62,8 @@ defmodule Moco.Account.WebHooks do
   end
 
   @doc "Enables a disabled webhook."
-  @spec enable(Client.t(), integer()) :: {:ok, Moco.Account.WebHook.t()} | {:error, Moco.Error.t()}
+  @spec enable(Client.t(), integer()) ::
+          {:ok, Moco.Account.WebHook.t()} | {:error, Moco.Error.t()}
   def enable(client, id) do
     with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/enable") do
       {:ok, Moco.Account.WebHook.from_map(response.body)}
@@ -69,7 +71,8 @@ defmodule Moco.Account.WebHooks do
   end
 
   @doc "Disables a webhook."
-  @spec disable(Client.t(), integer()) :: {:ok, Moco.Account.WebHook.t()} | {:error, Moco.Error.t()}
+  @spec disable(Client.t(), integer()) ::
+          {:ok, Moco.Account.WebHook.t()} | {:error, Moco.Error.t()}
   def disable(client, id) do
     with {:ok, response} <- Client.put(client, "#{@base_path}/#{id}/disable") do
       {:ok, Moco.Account.WebHook.from_map(response.body)}
