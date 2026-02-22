@@ -13,10 +13,12 @@ Add `moco` to your list of dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:moco, "~> 0.1.0"}
+    {:moco, "~> 1.0", git: "https://github.com/DennisNissen/moco-elixir.git", tag: "1.0.0"}
   ]
 end
 ```
+
+> **Note:** This package is not published on Hex. It must be installed directly from GitHub.
 
 ## Quick Start
 
