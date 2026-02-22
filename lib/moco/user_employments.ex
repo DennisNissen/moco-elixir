@@ -27,7 +27,8 @@ defmodule Moco.UserEmployments do
   @base_path "/users/employments"
 
   @doc "Lists user employments (paginated)."
-  @spec list(Client.t(), keyword()) :: {:ok, [Moco.UserEmployment.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.UserEmployment.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Moco.UserEmployment.from_list(response.body), response.pagination}

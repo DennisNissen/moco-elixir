@@ -26,7 +26,8 @@ defmodule Moco.Tags do
   @base_path "/tags"
 
   @doc "Lists all tags."
-  @spec list(Client.t(), keyword()) :: {:ok, [Moco.Tag.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.Tag.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Moco.Tag.from_list(response.body), response.pagination}

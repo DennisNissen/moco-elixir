@@ -28,7 +28,8 @@ defmodule Moco.UserPresences do
   @base_path "/users/presences"
 
   @doc "Lists user presences (paginated)."
-  @spec list(Client.t(), keyword()) :: {:ok, [Moco.UserPresence.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.UserPresence.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Moco.UserPresence.from_list(response.body), response.pagination}

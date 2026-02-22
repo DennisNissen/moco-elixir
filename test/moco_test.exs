@@ -138,7 +138,9 @@ defmodule MocoTest do
     end
 
     test "from_response/1 extracts error from 422 response" do
-      error = Moco.Error.from_response(%{status: 422, body: %{"message" => "Name can't be blank"}})
+      error =
+        Moco.Error.from_response(%{status: 422, body: %{"message" => "Name can't be blank"}})
+
       assert error.status == 422
       assert error.message == "Name can't be blank"
     end
@@ -189,7 +191,9 @@ defmodule MocoTest do
     end
 
     test "create/2 returns an API key" do
-      {:ok, session} = Moco.Session.create(client(), %{email: "user@example.com", password: "secret"})
+      {:ok, session} =
+        Moco.Session.create(client(), %{email: "user@example.com", password: "secret"})
+
       assert session[:api_key] == "returned-api-key"
     end
   end
@@ -411,7 +415,9 @@ defmodule MocoTest do
     end
 
     test "disregard/3 marks expenses as disregarded" do
-      {:ok, body} = Moco.ProjectExpenses.disregard(client(), 1, %{expense_ids: [1], reason: "test"})
+      {:ok, body} =
+        Moco.ProjectExpenses.disregard(client(), 1, %{expense_ids: [1], reason: "test"})
+
       assert body["message"] == "ok"
     end
   end
@@ -544,7 +550,14 @@ defmodule MocoTest do
     end
 
     test "create/2 creates an activity" do
-      {:ok, item} = Moco.Activities.create(client(), %{date: "2024-01-15", project_id: 1, task_id: 1, hours: 2.0})
+      {:ok, item} =
+        Moco.Activities.create(client(), %{
+          date: "2024-01-15",
+          project_id: 1,
+          task_id: 1,
+          hours: 2.0
+        })
+
       assert item.id == 100
     end
 
@@ -576,7 +589,9 @@ defmodule MocoTest do
     end
 
     test "disregard/2 marks activities as disregarded" do
-      {:ok, body} = Moco.Activities.disregard(client(), %{activity_ids: [1], reason: "test", company_id: 1})
+      {:ok, body} =
+        Moco.Activities.disregard(client(), %{activity_ids: [1], reason: "test", company_id: 1})
+
       assert body["message"] == "ok"
     end
   end
@@ -609,7 +624,14 @@ defmodule MocoTest do
     end
 
     test "create/2 creates a user" do
-      {:ok, item} = Moco.Users.create(client(), %{firstname: "Jane", lastname: "Doe", email: "jane@example.com", unit_id: 1})
+      {:ok, item} =
+        Moco.Users.create(client(), %{
+          firstname: "Jane",
+          lastname: "Doe",
+          email: "jane@example.com",
+          unit_id: 1
+        })
+
       assert item.id == 100
     end
 
@@ -712,7 +734,9 @@ defmodule MocoTest do
     end
 
     test "create/2 creates a holiday" do
-      {:ok, item} = Moco.UserHolidays.create(client(), %{year: 2024, title: "PTO", days: 25, user_id: 42})
+      {:ok, item} =
+        Moco.UserHolidays.create(client(), %{year: 2024, title: "PTO", days: 25, user_id: 42})
+
       assert item.id == 100
     end
 
@@ -743,7 +767,14 @@ defmodule MocoTest do
     end
 
     test "create/2 creates an adjustment" do
-      {:ok, item} = Moco.UserWorkTimeAdjustments.create(client(), %{user_id: 42, description: "Overtime", date: "2024-01-15", hours: -8.0})
+      {:ok, item} =
+        Moco.UserWorkTimeAdjustments.create(client(), %{
+          user_id: 42,
+          description: "Overtime",
+          date: "2024-01-15",
+          hours: -8.0
+        })
+
       assert item.id == 100
     end
 
@@ -798,7 +829,9 @@ defmodule MocoTest do
     end
 
     test "create/2 creates a company" do
-      {:ok, item} = Moco.Companies.create(client(), %{name: "Acme", type: "customer", currency: "EUR"})
+      {:ok, item} =
+        Moco.Companies.create(client(), %{name: "Acme", type: "customer", currency: "EUR"})
+
       assert item.id == 100
     end
 
@@ -966,7 +999,9 @@ defmodule MocoTest do
     end
 
     test "create_attachment/3 creates an attachment" do
-      {:ok, body} = Moco.Invoices.create_attachment(client(), 1, %{filename: "doc.pdf", base64: "..."})
+      {:ok, body} =
+        Moco.Invoices.create_attachment(client(), 1, %{filename: "doc.pdf", base64: "..."})
+
       assert body["id"] == 1
     end
 
@@ -1038,7 +1073,9 @@ defmodule MocoTest do
     end
 
     test "send_email/3 sends reminder via email" do
-      {:ok, body} = Moco.InvoiceReminders.send_email(client(), 1, %{emails_to: "client@example.com"})
+      {:ok, body} =
+        Moco.InvoiceReminders.send_email(client(), 1, %{emails_to: "client@example.com"})
+
       assert body["message"] == "ok"
     end
   end
@@ -1130,7 +1167,9 @@ defmodule MocoTest do
     end
 
     test "create_attachment/3 creates an attachment" do
-      {:ok, body} = Moco.Offers.create_attachment(client(), 1, %{filename: "doc.pdf", base64: "..."})
+      {:ok, body} =
+        Moco.Offers.create_attachment(client(), 1, %{filename: "doc.pdf", base64: "..."})
+
       assert body["id"] == 1
     end
 
@@ -1319,7 +1358,9 @@ defmodule MocoTest do
     end
 
     test "create/2 creates a receipt" do
-      {:ok, item} = Moco.Receipts.create(client(), %{date: "2024-01-15", title: "Lunch", currency: "EUR"})
+      {:ok, item} =
+        Moco.Receipts.create(client(), %{date: "2024-01-15", title: "Lunch", currency: "EUR"})
+
       assert item.id == 100
     end
 
@@ -1362,7 +1403,9 @@ defmodule MocoTest do
     end
 
     test "create/2 creates a deal" do
-      {:ok, item} = Moco.Deals.create(client(), %{name: "New Deal", currency: "EUR", money: 50000})
+      {:ok, item} =
+        Moco.Deals.create(client(), %{name: "New Deal", currency: "EUR", money: 50000})
+
       assert item.id == 100
     end
 
@@ -1466,7 +1509,15 @@ defmodule MocoTest do
     end
 
     test "create/2 creates a planning entry" do
-      {:ok, item} = Moco.PlanningEntries.create(client(), %{project_id: 42, user_id: 1, starts_on: "2024-01-15", ends_on: "2024-01-19", hours_per_day: 4.0})
+      {:ok, item} =
+        Moco.PlanningEntries.create(client(), %{
+          project_id: 42,
+          user_id: 1,
+          starts_on: "2024-01-15",
+          ends_on: "2024-01-19",
+          hours_per_day: 4.0
+        })
+
       assert item.id == 100
     end
 
@@ -1504,7 +1555,13 @@ defmodule MocoTest do
     end
 
     test "create/2 creates a comment" do
-      {:ok, item} = Moco.Comments.create(client(), %{commentable_id: 42, commentable_type: "Project", text: "Test"})
+      {:ok, item} =
+        Moco.Comments.create(client(), %{
+          commentable_id: 42,
+          commentable_type: "Project",
+          text: "Test"
+        })
+
       assert item.id == 100
     end
 
@@ -1630,11 +1687,13 @@ defmodule MocoTest do
 
     test "finance/2 returns finance report" do
       {:ok, item} = Moco.Reports.finance(client())
-      assert item[:revenue] == 100000
+      assert item[:revenue] == 100_000
     end
 
     test "utilization/2 returns utilization report" do
-      {:ok, items, _pagination} = Moco.Reports.utilization(client(), from: "2024-01-01", to: "2024-12-31")
+      {:ok, items, _pagination} =
+        Moco.Reports.utilization(client(), from: "2024-01-01", to: "2024-12-31")
+
       assert is_list(items)
       assert hd(items)[:hours] == 160
     end
@@ -1697,7 +1756,13 @@ defmodule MocoTest do
     end
 
     test "create/2 creates a custom property" do
-      {:ok, item} = Moco.Account.CustomProperties.create(client(), %{name: "Level", kind: "Select", entity: "Project"})
+      {:ok, item} =
+        Moco.Account.CustomProperties.create(client(), %{
+          name: "Level",
+          kind: "Select",
+          entity: "Project"
+        })
+
       assert item.id == 100
     end
 
@@ -1842,12 +1907,20 @@ defmodule MocoTest do
     end
 
     test "create/2 creates a webhook" do
-      {:ok, item} = Moco.Account.WebHooks.create(client(), %{target: "Activity", event: "create", hook: "https://example.com/hook"})
+      {:ok, item} =
+        Moco.Account.WebHooks.create(client(), %{
+          target: "Activity",
+          event: "create",
+          hook: "https://example.com/hook"
+        })
+
       assert item.id == 100
     end
 
     test "update/3 updates a webhook" do
-      {:ok, item} = Moco.Account.WebHooks.update(client(), 1, %{hook: "https://example.com/updated"})
+      {:ok, item} =
+        Moco.Account.WebHooks.update(client(), 1, %{hook: "https://example.com/updated"})
+
       assert item.id == 1
     end
 
@@ -1888,7 +1961,13 @@ defmodule MocoTest do
 
   describe "Client impersonation" do
     test "client with impersonate_user_id includes the option" do
-      c = Moco.Client.new("test", "test-api-key", base_url: "/api/v1", plug: Moco.MockServer, impersonate_user_id: 42)
+      c =
+        Moco.Client.new("test", "test-api-key",
+          base_url: "/api/v1",
+          plug: Moco.MockServer,
+          impersonate_user_id: 42
+        )
+
       assert Keyword.get(c.opts, :impersonate_user_id) == 42
 
       # Verify the client still works with the mock server

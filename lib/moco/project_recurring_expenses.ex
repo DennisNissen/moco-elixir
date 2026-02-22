@@ -24,7 +24,8 @@ defmodule Moco.ProjectRecurringExpenses do
 
   @doc "Lists all recurring expenses (across all projects)."
   @spec list_all_projects(Client.t(), keyword()) ::
-          {:ok, [Moco.ProjectRecurringExpense.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+          {:ok, [Moco.ProjectRecurringExpense.t()], Moco.Pagination.t()}
+          | {:error, Moco.Error.t()}
   def list_all_projects(client, params \\ []) do
     with {:ok, response} <- Client.get(client, "/recurring_expenses", params) do
       {:ok, Moco.ProjectRecurringExpense.from_list(response.body), response.pagination}
@@ -33,7 +34,8 @@ defmodule Moco.ProjectRecurringExpenses do
 
   @doc "Lists recurring expenses for a project."
   @spec list(Client.t(), integer(), keyword()) ::
-          {:ok, [Moco.ProjectRecurringExpense.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+          {:ok, [Moco.ProjectRecurringExpense.t()], Moco.Pagination.t()}
+          | {:error, Moco.Error.t()}
   def list(client, project_id, params \\ []) do
     with {:ok, response} <- Client.get(client, base_path(project_id), params) do
       {:ok, Moco.ProjectRecurringExpense.from_list(response.body), response.pagination}

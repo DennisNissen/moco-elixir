@@ -27,7 +27,8 @@ defmodule Moco.Receipts do
   @base_path "/receipts"
 
   @doc "Lists receipts (paginated)."
-  @spec list(Client.t(), keyword()) :: {:ok, [Moco.Receipt.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.Receipt.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Moco.Receipt.from_list(response.body), response.pagination}

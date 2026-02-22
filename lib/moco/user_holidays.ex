@@ -23,7 +23,8 @@ defmodule Moco.UserHolidays do
   @base_path "/users/holidays"
 
   @doc "Lists user holidays (paginated)."
-  @spec list(Client.t(), keyword()) :: {:ok, [Moco.UserHoliday.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.UserHoliday.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Moco.UserHoliday.from_list(response.body), response.pagination}

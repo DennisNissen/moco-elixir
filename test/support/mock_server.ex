@@ -14,11 +14,14 @@ defmodule Moco.MockServer do
 
   use Plug.Router
 
-  plug :match
-  plug Plug.Parsers,
+  plug(:match)
+
+  plug(Plug.Parsers,
     parsers: [:json],
     json_decoder: Jason
-  plug :dispatch
+  )
+
+  plug(:dispatch)
 
   # -- Helper to create a test client pointing at this plug --
 
@@ -27,7 +30,10 @@ defmodule Moco.MockServer do
   """
   def client(opts \\ []) do
     impersonate = Keyword.get(opts, :impersonate_user_id)
-    client_opts = [base_url: ""] ++ if(impersonate, do: [impersonate_user_id: impersonate], else: [])
+
+    client_opts =
+      [base_url: ""] ++ if(impersonate, do: [impersonate_user_id: impersonate], else: [])
+
     client = Moco.Client.new("test", "test-api-key", client_opts)
 
     # We'll override requests in tests by setting up the plug adapter
@@ -37,6 +43,7 @@ defmodule Moco.MockServer do
   # Returns pagination headers for a list response
   defp paginated_json(conn, data, page \\ 1, per_page \\ 100, total \\ nil) do
     total = total || length(data)
+
     conn
     |> put_resp_header("x-page", to_string(page))
     |> put_resp_header("x-per-page", to_string(per_page))
@@ -286,7 +293,10 @@ defmodule Moco.MockServer do
   end
 
   patch "/api/v1/activities/:id/start_timer" do
-    json_resp(conn, 200, %{"id" => String.to_integer(id), "timer_started_at" => "2024-01-15T09:00:00Z"})
+    json_resp(conn, 200, %{
+      "id" => String.to_integer(id),
+      "timer_started_at" => "2024-01-15T09:00:00Z"
+    })
   end
 
   patch "/api/v1/activities/:id/stop_timer" do
@@ -1006,7 +1016,7 @@ defmodule Moco.MockServer do
   end
 
   get "/api/v1/report/finance" do
-    json_resp(conn, 200, %{"revenue" => 100000})
+    json_resp(conn, 200, %{"revenue" => 100_000})
   end
 
   get "/api/v1/report/utilization" do

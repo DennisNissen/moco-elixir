@@ -20,7 +20,8 @@ defmodule Moco.Reports do
 
   Parameters: `:active`, `:year`.
   """
-  @spec absences(Client.t(), keyword()) :: {:ok, list(map()), Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec absences(Client.t(), keyword()) ::
+          {:ok, list(map()), Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def absences(client, params \\ []) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/absences", params) do
       {:ok, Enum.map(response.body, &Moco.Schema.atomize_keys/1), response.pagination}
@@ -56,7 +57,8 @@ defmodule Moco.Reports do
 
   Required parameters: `:from`, `:to`.
   """
-  @spec utilization(Client.t(), keyword()) :: {:ok, list(map()), Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec utilization(Client.t(), keyword()) ::
+          {:ok, list(map()), Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def utilization(client, params \\ []) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/utilization", params) do
       {:ok, Enum.map(response.body, &Moco.Schema.atomize_keys/1), response.pagination}

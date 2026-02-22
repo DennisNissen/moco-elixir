@@ -15,7 +15,9 @@ defmodule Moco.PurchaseBookkeepingExports do
   @base_path "/purchases/bookkeeping_exports"
 
   @doc "Lists all purchase bookkeeping exports."
-  @spec list(Client.t(), keyword()) :: {:ok, [Moco.PurchaseBookkeepingExport.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.PurchaseBookkeepingExport.t()], Moco.Pagination.t()}
+          | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Moco.PurchaseBookkeepingExport.from_list(response.body), response.pagination}
@@ -23,7 +25,8 @@ defmodule Moco.PurchaseBookkeepingExports do
   end
 
   @doc "Gets a single export by ID."
-  @spec get(Client.t(), integer()) :: {:ok, Moco.PurchaseBookkeepingExport.t()} | {:error, Moco.Error.t()}
+  @spec get(Client.t(), integer()) ::
+          {:ok, Moco.PurchaseBookkeepingExport.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
       {:ok, Moco.PurchaseBookkeepingExport.from_map(response.body)}
@@ -31,7 +34,8 @@ defmodule Moco.PurchaseBookkeepingExports do
   end
 
   @doc "Creates a new export. Required fields: `purchase_ids`."
-  @spec create(Client.t(), map()) :: {:ok, Moco.PurchaseBookkeepingExport.t()} | {:error, Moco.Error.t()}
+  @spec create(Client.t(), map()) ::
+          {:ok, Moco.PurchaseBookkeepingExport.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
     with {:ok, response} <- Client.post(client, @base_path, attrs) do
       {:ok, Moco.PurchaseBookkeepingExport.from_map(response.body)}

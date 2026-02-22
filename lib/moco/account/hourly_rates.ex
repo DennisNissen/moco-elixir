@@ -18,7 +18,8 @@ defmodule Moco.Account.HourlyRates do
   @base_path "/account/hourly_rates"
 
   @doc "Gets hourly rates."
-  @spec list(Client.t(), keyword()) :: {:ok, list(map()), Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, list(map()), Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Enum.map(response.body, &Moco.Schema.atomize_keys/1), response.pagination}
