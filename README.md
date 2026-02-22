@@ -541,7 +541,7 @@ end
 
 ## API Documentation
 
-This library covers the complete MOCO API as documented at [github.com/hundertzehn/mocoapp-api-docs](https://github.com/hundertzehn/mocoapp-api-docs).
+This library covers the complete MOCO API as documented at [everii-group.github.io/mocoapp-api-docs](https://everii-group.github.io/mocoapp-api-docs/).
 
 Generate local documentation with:
 
