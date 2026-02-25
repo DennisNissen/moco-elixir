@@ -28,7 +28,8 @@ defmodule Moco.PlanningEntries do
   @base_path "/planning_entries"
 
   @doc "Lists planning entries (paginated)."
-  @spec list(Client.t(), keyword()) :: {:ok, [Moco.PlanningEntry.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.PlanningEntry.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Moco.PlanningEntry.from_list(response.body), response.pagination}

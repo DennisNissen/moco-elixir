@@ -21,7 +21,8 @@ defmodule Moco.Account.CatalogServices do
   @base_path "/account/catalog_services"
 
   @doc "Lists all catalog services."
-  @spec list(Client.t(), keyword()) :: {:ok, [Moco.Account.CatalogService.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.Account.CatalogService.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Moco.Account.CatalogService.from_list(response.body), response.pagination}
@@ -29,7 +30,8 @@ defmodule Moco.Account.CatalogServices do
   end
 
   @doc "Gets a single catalog service by ID."
-  @spec get(Client.t(), integer()) :: {:ok, Moco.Account.CatalogService.t()} | {:error, Moco.Error.t()}
+  @spec get(Client.t(), integer()) ::
+          {:ok, Moco.Account.CatalogService.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
       {:ok, Moco.Account.CatalogService.from_map(response.body)}
@@ -37,7 +39,8 @@ defmodule Moco.Account.CatalogServices do
   end
 
   @doc "Creates a new catalog service with items."
-  @spec create(Client.t(), map()) :: {:ok, Moco.Account.CatalogService.t()} | {:error, Moco.Error.t()}
+  @spec create(Client.t(), map()) ::
+          {:ok, Moco.Account.CatalogService.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
     with {:ok, response} <- Client.post(client, @base_path, attrs) do
       {:ok, Moco.Account.CatalogService.from_map(response.body)}
@@ -85,7 +88,8 @@ defmodule Moco.Account.CatalogServices do
   @spec update_item(Client.t(), integer(), integer(), map()) ::
           {:ok, Moco.Account.CatalogService.t()} | {:error, Moco.Error.t()}
   def update_item(client, service_id, item_id, attrs) do
-    with {:ok, response} <- Client.put(client, "#{@base_path}/#{service_id}/items/#{item_id}", attrs) do
+    with {:ok, response} <-
+           Client.put(client, "#{@base_path}/#{service_id}/items/#{item_id}", attrs) do
       {:ok, Moco.Account.CatalogService.from_map(response.body)}
     end
   end

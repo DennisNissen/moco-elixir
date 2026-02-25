@@ -42,7 +42,8 @@ defmodule Moco.Projects do
   @base_path "/projects"
 
   @doc "Lists projects (paginated). See module docs for available filters."
-  @spec list(Client.t(), keyword()) :: {:ok, [Moco.Project.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.Project.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Moco.Project.from_list(response.body), response.pagination}
@@ -64,7 +65,8 @@ defmodule Moco.Projects do
   end
 
   @doc "Lists projects assigned to the authenticated user."
-  @spec assigned(Client.t(), keyword()) :: {:ok, [Moco.Project.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec assigned(Client.t(), keyword()) ::
+          {:ok, [Moco.Project.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def assigned(client, params \\ []) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/assigned", params) do
       {:ok, Moco.Project.from_list(response.body), response.pagination}

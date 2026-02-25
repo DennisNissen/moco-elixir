@@ -16,7 +16,8 @@ defmodule Moco.PurchaseDrafts do
   @base_path "/purchases/drafts"
 
   @doc "Lists all purchase drafts."
-  @spec list(Client.t(), keyword()) :: {:ok, [Moco.PurchaseDraft.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.PurchaseDraft.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Moco.PurchaseDraft.from_list(response.body), response.pagination}

@@ -25,7 +25,8 @@ defmodule Moco.UserWorkTimeAdjustments do
   @base_path "/users/work_time_adjustments"
 
   @doc "Lists work time adjustments (paginated)."
-  @spec list(Client.t(), keyword()) :: {:ok, [Moco.UserWorkTimeAdjustment.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
+  @spec list(Client.t(), keyword()) ::
+          {:ok, [Moco.UserWorkTimeAdjustment.t()], Moco.Pagination.t()} | {:error, Moco.Error.t()}
   def list(client, params \\ []) do
     with {:ok, response} <- Client.get(client, @base_path, params) do
       {:ok, Moco.UserWorkTimeAdjustment.from_list(response.body), response.pagination}
@@ -33,7 +34,8 @@ defmodule Moco.UserWorkTimeAdjustments do
   end
 
   @doc "Gets a single work time adjustment by ID."
-  @spec get(Client.t(), integer()) :: {:ok, Moco.UserWorkTimeAdjustment.t()} | {:error, Moco.Error.t()}
+  @spec get(Client.t(), integer()) ::
+          {:ok, Moco.UserWorkTimeAdjustment.t()} | {:error, Moco.Error.t()}
   def get(client, id) do
     with {:ok, response} <- Client.get(client, "#{@base_path}/#{id}") do
       {:ok, Moco.UserWorkTimeAdjustment.from_map(response.body)}
@@ -45,7 +47,8 @@ defmodule Moco.UserWorkTimeAdjustments do
 
   Required fields: `user_id`, `description`, `date`, `hours`.
   """
-  @spec create(Client.t(), map()) :: {:ok, Moco.UserWorkTimeAdjustment.t()} | {:error, Moco.Error.t()}
+  @spec create(Client.t(), map()) ::
+          {:ok, Moco.UserWorkTimeAdjustment.t()} | {:error, Moco.Error.t()}
   def create(client, attrs) do
     with {:ok, response} <- Client.post(client, @base_path, attrs) do
       {:ok, Moco.UserWorkTimeAdjustment.from_map(response.body)}

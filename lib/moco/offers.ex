@@ -135,7 +135,8 @@ defmodule Moco.Offers do
   @spec deactivate_customer_approval(Client.t(), integer()) ::
           {:ok, map()} | {:error, Moco.Error.t()}
   def deactivate_customer_approval(client, id) do
-    with {:ok, response} <- Client.post(client, "#{@base_path}/#{id}/customer_approval/deactivate") do
+    with {:ok, response} <-
+           Client.post(client, "#{@base_path}/#{id}/customer_approval/deactivate") do
       {:ok, response.body}
     end
   end
@@ -162,7 +163,8 @@ defmodule Moco.Offers do
   @spec delete_attachment(Client.t(), integer(), integer()) ::
           {:ok, map()} | {:error, Moco.Error.t()}
   def delete_attachment(client, offer_id, attachment_id) do
-    with {:ok, response} <- Client.delete(client, "#{@base_path}/#{offer_id}/attachments/#{attachment_id}") do
+    with {:ok, response} <-
+           Client.delete(client, "#{@base_path}/#{offer_id}/attachments/#{attachment_id}") do
       {:ok, response.body}
     end
   end

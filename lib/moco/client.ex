@@ -91,7 +91,8 @@ defmodule Moco.Client do
   @doc """
   Performs a PATCH request.
   """
-  @spec patch(t(), String.t(), map() | nil, keyword()) :: {:ok, Response.t()} | {:error, Error.t()}
+  @spec patch(t(), String.t(), map() | nil, keyword()) ::
+          {:ok, Response.t()} | {:error, Error.t()}
   def patch(client, path, body \\ nil, params \\ []) do
     request(client, :patch, path, body, params)
   end
