@@ -13,7 +13,7 @@ Add `moco` to your list of dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:moco, "~> 1.0", git: "https://github.com/DennisNissen/moco-elixir.git", tag: "1.0.0"}
+    {:moco, "~> 1.0", git: "https://github.com/DennisNissen/moco-elixir.git", tag: "1.0.1"}
   ]
 end
 ```
