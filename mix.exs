@@ -1,7 +1,7 @@
 defmodule Moco.MixProject do
   use Mix.Project
 
-  @version "1.0.1"
+  @version "1.0.2"
   @source_url "https://github.com/DennisNissen/moco-elixir"
 
   def project do
@@ -31,23 +31,8 @@ defmodule Moco.MixProject do
 
   defp deps do
     [
-      {:req, git: "https://github.com/wojtekmach/req.git", tag: "v0.3.11"},
-      {:jason, git: "https://github.com/michalmuskala/jason.git", tag: "v1.4.1", override: true},
-      {:plug, git: "https://github.com/elixir-plug/plug.git", tag: "v1.14.2", override: true},
-      {:plug_crypto,
-       git: "https://github.com/elixir-plug/plug_crypto.git", tag: "v1.2.5", override: true},
-      {:mime, git: "https://github.com/elixir-plug/mime.git", tag: "v2.0.5", override: true},
-      {:telemetry,
-       git: "https://github.com/beam-telemetry/telemetry.git", tag: "v1.2.1", override: true},
-      {:finch, git: "https://github.com/sneako/finch.git", tag: "v0.16.0", override: true},
-      {:castore,
-       git: "https://github.com/elixir-mint/castore.git", tag: "v1.0.4", override: true},
-      {:mint, git: "https://github.com/elixir-mint/mint.git", tag: "v1.5.2", override: true},
-      {:hpax, git: "https://github.com/elixir-mint/hpax.git", tag: "v0.1.2", override: true},
-      {:nimble_pool,
-       git: "https://github.com/dashbitco/nimble_pool.git", tag: "v1.0.0", override: true},
-      {:nimble_options,
-       git: "https://github.com/dashbitco/nimble_options.git", tag: "v1.0.2", override: true}
+      {:req, "~> 0.5"},
+      {:jason, "~> 1.4"}
     ]
   end
 
